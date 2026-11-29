@@ -286,7 +286,7 @@
       <aside class="sidebar" id="app-sidebar" aria-label="Primary Navigation">
         <div class="sidebar-brand">
           <a href="dashboard.html" class="brand-lockup">
-            <span class="brand-mark">MW</span>
+            <span class="brand-mark"><img src="assets/images/brand-logo.png" alt="MY WALLET logo" /></span>
             <span class="brand-wordmark">MY WALLET</span>
           </a>
           <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu">
