@@ -1,20 +1,18 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# MY WALLET — Your Money. Your Control.
 
-# Run and deploy your AI Studio app
+A personal finance management web application built purely with **HTML5, CSS3, ES6 JavaScript, jQuery, Lucide Icons, and Chart.js**.
 
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/de849544-8524-4e21-9782-a396c32df2c4
+## Features
+- **Dashboard & Live Metrics:** Available balance, income, expenses, Udhaar receivables/payables, monthly budgets, and savings goals with animated counters.
+- **Account Access:** Sign In, Sign Up, and Demo Login backed by browser `localStorage` (`my_wallet_accounts_v1` & `my_wallet_data_v1`).
+- **Cash Flow & Ledgers:** Income, Expenses, Udhaar Given, Udhaar Taken, Udhaar Manager (partial & full repayments), Budget Planner, Savings Goals, Money Diary, Daily Activity, and CSV export.
 
 ## Run Locally
+Since this is a static HTML/CSS/JavaScript/jQuery project, no build step or Node.js dependencies are required:
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- **Option 1 (VS Code Live Server):** Right-click `index.html` → **Open with Live Server**.
+- **Option 2 (Python):**
+  ```bash
+  python -m http.server 3000
+  ```
+  Then open `http://localhost:3000` in your browser.
