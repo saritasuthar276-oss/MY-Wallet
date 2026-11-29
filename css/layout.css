@@ -61,6 +61,17 @@
   display: block;
 }
 
+.brand-mark--text {
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, var(--gold-champagne), var(--gold-primary) 55%, var(--gold-light));
+  color: var(--text-on-gold);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9375rem;
+  letter-spacing: -0.04em;
+}
+
 .brand-wordmark {
   font-family: var(--font-display);
   font-weight: 700;
