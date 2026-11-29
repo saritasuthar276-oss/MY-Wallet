@@ -40,15 +40,51 @@
     });
   }
 
+  function setCardVisible($card, isVisible) {
+    if ($card && $card.length) {
+      $card.prop('hidden', !isVisible);
+    }
+  }
+
+  function syncGridSection($section) {
+    if (!$section || !$section.length) return;
+    const $cards = $section.children('.card');
+    const visibleCount = $cards.filter((_, el) => !el.hidden).length;
+    $section.prop('hidden', visibleCount === 0);
+    $section.toggleClass('has-single-card', visibleCount === 1);
+  }
+
   function renderCharts(data, symbol) {
+    const hasIncomes = (data.incomes || []).length > 0;
+    const hasExpenses = (data.expenses || []).length > 0;
+    const showMonthly = hasIncomes || hasExpenses;
+    const showCategory = hasExpenses;
+
+    const monthlyCtx = document.getElementById('dashboard-monthly-chart');
+    const catCtx = document.getElementById('dashboard-category-chart');
+    const $monthlyCard = monthlyCtx ? $(monthlyCtx).closest('.card') : $();
+    const $catCard = catCtx ? $(catCtx).closest('.card') : $();
+
+    setCardVisible($monthlyCard, showMonthly);
+    setCardVisible($catCard, showCategory);
+    syncGridSection($monthlyCard.closest('.grid-charts'));
+
+    if (!showMonthly && monthlyChart) {
+      monthlyChart.destroy();
+      monthlyChart = null;
+    }
+    if (!showCategory && categoryChart) {
+      categoryChart.destroy();
+      categoryChart = null;
+    }
+
     if (typeof global.Chart === 'undefined') return;
 
     const colors = getChartColors();
     const today = global.WalletStorage.getTodayISO();
     const series = global.WalletCalc.calculateMonthlySeries(data.incomes, data.expenses, today, 6);
 
-    const monthlyCtx = document.getElementById('dashboard-monthly-chart');
-    if (monthlyCtx) {
+    if (monthlyCtx && showMonthly) {
       if (monthlyChart) monthlyChart.destroy();
       monthlyChart = new global.Chart(monthlyCtx, {
         type: 'bar',
@@ -101,8 +137,7 @@
       });
     }
 
-    const catCtx = document.getElementById('dashboard-category-chart');
-    if (catCtx) {
+    if (catCtx && showCategory) {
       if (categoryChart) categoryChart.destroy();
       const breakdown = global.WalletCalc.calculateCategoryBreakdown(data.expenses);
       const labels = breakdown.length ? breakdown.map((b) => b.category) : ['No Expenses'];
@@ -147,6 +182,7 @@
 
   function renderRecentTransactions(data, symbol) {
     const $tbody = $('#dashboard-recent-tbody');
+    const $card = $tbody.closest('.card');
     const items = [];
 
     (data.incomes || []).forEach((i) => {
@@ -177,15 +213,12 @@
     const top = items.slice(0, 6);
 
     if (!top.length) {
-      $tbody.html(`
-        <tr>
-          <td colspan="4" class="text-secondary" style="text-align:center;padding:28px">
-            No transactions recorded yet. Add income or an expense to begin.
-          </td>
-        </tr>
-      `);
+      $tbody.empty();
+      setCardVisible($card, false);
       return;
     }
+
+    setCardVisible($card, true);
 
     const html = top
       .map(
@@ -213,6 +246,17 @@
 
   function renderUdhaarSummary(data, summary, symbol) {
     const $container = $('#dashboard-udhaar-list');
+    const $card = $container.closest('.card');
+    const hasUdhaarRecords = (data.udhaarGiven || []).length > 0 || (data.udhaarTaken || []).length > 0;
+
+    if (!hasUdhaarRecords) {
+      $container.empty();
+      setCardVisible($card, false);
+      return;
+    }
+
+    setCardVisible($card, true);
+
     const pendingGiven = (data.udhaarGiven || [])
       .map((u) => ({
         ...u,
@@ -262,11 +306,15 @@
 
   function renderSavingsPreview(data, symbol) {
     const $container = $('#dashboard-savings-list');
+    const $card = $container.closest('.card');
     const goals = (data.savingsGoals || []).slice(0, 3);
     if (!goals.length) {
-      $container.html('<p class="text-secondary" style="font-size:0.875rem">No savings goals created yet.</p>');
+      $container.empty();
+      setCardVisible($card, false);
       return;
     }
+
+    setCardVisible($card, true);
 
     $container.html(
       goals
@@ -294,13 +342,17 @@
 
   function renderBudgetPreview(data, symbol) {
     const $container = $('#dashboard-budget-list');
+    const $card = $container.closest('.card');
     const currentMonth = global.WalletStorage.getTodayISO().slice(0, 7);
     const budgets = global.WalletCalc.calculateBudgetProgress(data.budgets, data.expenses, currentMonth).slice(0, 4);
 
     if (!budgets.length) {
-      $container.html('<p class="text-secondary" style="font-size:0.875rem">No monthly budgets configured yet.</p>');
+      $container.empty();
+      setCardVisible($card, false);
       return;
     }
+
+    setCardVisible($card, true);
 
     $container.html(
       budgets
@@ -343,6 +395,11 @@
     renderUdhaarSummary(data, summary, symbol);
     renderSavingsPreview(data, symbol);
     renderBudgetPreview(data, symbol);
+
+    $('#dashboard-page .grid-2').each(function () {
+      syncGridSection($(this));
+    });
+
     global.WalletApp.updateSidebarBalance();
   }
 

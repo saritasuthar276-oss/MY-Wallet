@@ -207,6 +207,15 @@
   gap: 20px;
 }
 
+.grid-2.has-single-card,
+.grid-charts.has-single-card {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[hidden] {
+  display: none !important;
+}
+
 .grid-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
