@@ -11,8 +11,4 @@ A personal finance management web application built purely with **HTML5, CSS3, E
 Since this is a static HTML/CSS/JavaScript/jQuery project, no build step or Node.js dependencies are required:
 
 - **Option 1 (VS Code Live Server):** Right-click `index.html` → **Open with Live Server**.
-- **Option 2 (Python):**
-  ```bash
-  python -m http.server 3000
-  ```
-  Then open `http://localhost:3000` in your browser.
+- **Option 2 (Direct Browser):** Open `index.html` directly in your browser.
