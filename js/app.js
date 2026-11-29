@@ -72,18 +72,57 @@
     return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 
-  function buildNotifications(data) {
+  function formatNotificationTime(ts) {
+    if (!ts) return 'Alert';
+    const diffSec = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
+    if (diffSec < 60) return 'Just now';
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+    return new Date(Number(ts)).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+  }
+
+  function buildSystemAlerts(data) {
     const summary = global.WalletCalc.calculateFinancialSummary(data);
     const today = global.WalletStorage.getTodayISO();
-    const notifications = [];
+    const soonDate = new Date(today + 'T00:00:00');
+    soonDate.setDate(soonDate.getDate() + 3);
+    const soonISO = `${soonDate.getFullYear()}-${String(soonDate.getMonth() + 1).padStart(2, '0')}-${String(soonDate.getDate()).padStart(2, '0')}`;
+    const symbol = (data && data.user && data.user.currencySymbol) || '₹';
+    const alerts = [];
 
-    // Check pending Udhaar due dates
+    if (summary.availableBalance < 0) {
+      alerts.push({
+        key: `neg-${summary.availableBalance}`,
+        title: 'Low balance alert',
+        meta: `Available balance is ${global.WalletCalc.formatCurrency(summary.availableBalance, symbol)}`,
+        type: 'error',
+        href: 'transactions.html',
+        read: false,
+        isSystemAlert: true,
+      });
+    }
+
     (data.udhaarGiven || []).forEach((u) => {
       const stats = global.WalletCalc.calculateUdhaarRecordStats(u, data.repayments);
       if (stats.remaining > 0 && u.dueDate && u.dueDate <= today) {
-        notifications.push({
+        alerts.push({
+          key: `ug-due-${u.id}-${stats.remaining}`,
           title: `Receivable due from ${u.personName}`,
-          meta: `${global.WalletCalc.formatCurrency(stats.remaining, data.user.currencySymbol)} pending`,
+          meta: `${global.WalletCalc.formatCurrency(stats.remaining, symbol)} pending`,
+          type: 'warning',
+          href: 'udhaar-manager.html',
+          read: false,
+          isSystemAlert: true,
+        });
+      } else if (stats.remaining > 0 && u.dueDate && u.dueDate <= soonISO) {
+        alerts.push({
+          key: `ug-soon-${u.id}-${stats.remaining}`,
+          title: `Upcoming receivable: ${u.personName}`,
+          meta: `${global.WalletCalc.formatCurrency(stats.remaining, symbol)} due ${formatDisplayDate(u.dueDate)}`,
+          type: 'info',
+          href: 'udhaar-manager.html',
+          read: false,
+          isSystemAlert: true,
         });
       }
     });
@@ -91,20 +130,116 @@
     (data.udhaarTaken || []).forEach((u) => {
       const stats = global.WalletCalc.calculateUdhaarRecordStats(u, data.repayments);
       if (stats.remaining > 0) {
-        notifications.push({
+        alerts.push({
+          key: `ut-${u.id}-${stats.remaining}`,
           title: `Payable to ${u.personName}`,
-          meta: `${global.WalletCalc.formatCurrency(stats.remaining, data.user.currencySymbol)} remaining`,
+          meta: `${global.WalletCalc.formatCurrency(stats.remaining, symbol)} remaining`,
+          type: 'warning',
+          href: 'udhaar-manager.html',
+          read: false,
+          isSystemAlert: true,
         });
       }
     });
 
-    if (notifications.length === 0) {
-      notifications.push({
+    return alerts;
+  }
+
+  function buildNotifications(data) {
+    const summary = global.WalletCalc.calculateFinancialSummary(data);
+    const symbol = (data && data.user && data.user.currencySymbol) || '₹';
+    const alerts = buildSystemAlerts(data);
+    const messages = Array.isArray(data && data.notifications) ? data.notifications : [];
+    const combined = [...alerts, ...messages];
+
+    if (combined.length === 0) {
+      combined.push({
         title: 'All accounts balanced',
-        meta: `Available balance ${global.WalletCalc.formatCurrency(summary.availableBalance, data.user.currencySymbol)}`,
+        meta: `Available balance ${global.WalletCalc.formatCurrency(summary.availableBalance, symbol)}`,
+        type: 'info',
+        read: true,
+        isSystemFallback: true,
       });
     }
-    return notifications;
+    return combined;
+  }
+
+  function getUnreadNotificationCount(notifications) {
+    return (notifications || []).filter((n) => !n.isSystemFallback && !n.read).length;
+  }
+
+  function renderNotificationListHtml(notifications) {
+    const iconMap = {
+      success: 'check-circle-2',
+      error: 'alert-circle',
+      warning: 'alert-triangle',
+      info: 'bell',
+    };
+    return (notifications || [])
+      .map((n) => {
+        const type = n.type || 'info';
+        const unreadCls = !n.isSystemFallback && !n.read ? 'is-unread' : '';
+        const timeText = n.createdAt ? formatNotificationTime(n.createdAt) : n.isSystemAlert ? 'Alert' : '';
+        const inner = `
+          <span class="notification-item-icon"><i data-lucide="${iconMap[type] || 'bell'}"></i></span>
+          <div class="notification-item-body">
+            <div class="notification-item-title">${escapeHtml(n.title)}</div>
+            ${n.meta ? `<div class="notification-item-meta">${escapeHtml(n.meta)}</div>` : ''}
+          </div>
+          ${timeText ? `<span class="notification-item-time">${escapeHtml(timeText)}</span>` : ''}
+        `;
+        if (n.href) {
+          return `<a href="${escapeHtml(n.href)}" class="notification-item notification-item--${type} ${unreadCls}">${inner}</a>`;
+        }
+        return `<div class="notification-item notification-item--${type} ${unreadCls}">${inner}</div>`;
+      })
+      .join('');
+  }
+
+  function refreshNotificationUI(data) {
+    const $panel = $('#notif-panel');
+    if (!$panel.length) return;
+    const current = data || global.WalletStorage.loadData();
+    const notifications = buildNotifications(current);
+    const unreadCount = getUnreadNotificationCount(notifications);
+    const activeCount = notifications.filter((n) => !n.isSystemFallback).length;
+
+    $panel.find('.dropdown-list').html(renderNotificationListHtml(notifications));
+    const $badge = $('#notif-trigger .notification-count');
+    $badge.text(unreadCount > 9 ? '9+' : String(unreadCount));
+    $badge.toggleClass('is-empty', unreadCount === 0);
+    $('#notif-count-label').text(activeCount > 0 ? `${activeCount} messages` : 'Up to date');
+    refreshIcons();
+  }
+
+  function surfacePendingAlertToasts(data) {
+    if (!document.getElementById('app-shell')) return;
+    const alerts = buildSystemAlerts(data);
+    if (!alerts.length) return;
+
+    const userKey = String((data.user && (data.user.accountEmail || data.user.email)) || 'guest').toLowerCase();
+    const storageKey = `my_wallet_shown_alerts_${userKey}`;
+    let shown = [];
+    try {
+      shown = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
+      if (!Array.isArray(shown)) shown = [];
+    } catch (e) {
+      shown = [];
+    }
+
+    const unseen = alerts.filter((a) => !shown.includes(a.key));
+    if (!unseen.length) return;
+
+    const toShow = unseen.slice(0, 3);
+    toShow.forEach((alert, idx) => {
+      shown.push(alert.key);
+      setTimeout(() => {
+        showToast(alert.title, alert.meta, alert.type || 'warning', { skipLog: true });
+      }, 250 + idx * 280);
+    });
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(shown.slice(-40)));
+    } catch (e) {}
   }
 
   function renderAppShell() {
@@ -116,6 +251,8 @@
     const summary = global.WalletCalc.calculateFinancialSummary(data);
     const symbol = data.user.currencySymbol || '₹';
     const notifications = buildNotifications(data);
+    const unreadCount = getUnreadNotificationCount(notifications);
+    const activeCount = notifications.filter((n) => !n.isSystemFallback).length;
     const todayFormatted = new Date().toLocaleDateString('en-IN', {
       weekday: 'short',
       day: '2-digit',
@@ -169,16 +306,7 @@
       <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     `;
 
-    const notifHtml = notifications
-      .map(
-        (n) => `
-      <div class="notification-item">
-        <div class="notification-item-title">${escapeHtml(n.title)}</div>
-        <div class="notification-item-meta">${escapeHtml(n.meta)}</div>
-      </div>
-    `
-      )
-      .join('');
+    const notifHtml = renderNotificationListHtml(notifications);
 
     const topbarHtml = `
       <header class="topbar">
@@ -199,12 +327,15 @@
           <div class="dropdown-anchor">
             <button type="button" class="icon-btn notification-btn" id="notif-trigger" aria-label="View notifications" aria-expanded="false">
               <i data-lucide="bell"></i>
-              <span class="notification-count">${notifications.length}</span>
+              <span class="notification-count ${unreadCount === 0 ? 'is-empty' : ''}">${unreadCount > 9 ? '9+' : unreadCount}</span>
             </button>
             <div class="dropdown-panel" id="notif-panel" role="region" aria-label="Notifications">
               <div class="dropdown-header">
-                <span class="dropdown-header-title">Financial Alerts</span>
-                <span class="text-muted" style="font-size:0.75rem">${notifications.length} active</span>
+                <div>
+                  <div class="dropdown-header-title">Notifications</div>
+                  <div class="text-muted" id="notif-count-label" style="font-size:0.75rem">${activeCount > 0 ? `${activeCount} messages` : 'Up to date'}</div>
+                </div>
+                <button type="button" class="dropdown-clear-btn" id="notif-clear-btn">Clear</button>
               </div>
               <div class="dropdown-list">${notifHtml}</div>
             </div>
@@ -298,6 +429,29 @@
       $('#profile-trigger').attr('aria-expanded', 'false');
       $panel.toggleClass('is-open', willOpen);
       $(this).attr('aria-expanded', String(willOpen));
+
+      if (willOpen) {
+        const data = global.WalletStorage.loadData();
+        let changed = false;
+        (data.notifications || []).forEach((n) => {
+          if (!n.read) {
+            n.read = true;
+            changed = true;
+          }
+        });
+        if (changed) {
+          global.WalletStorage.saveData(data);
+        }
+        refreshNotificationUI(data);
+      }
+    });
+
+    $('#notif-clear-btn').on('click', function (e) {
+      e.stopPropagation();
+      const data = global.WalletStorage.loadData();
+      data.notifications = [];
+      global.WalletStorage.saveData(data);
+      refreshNotificationUI(data);
     });
 
     $('#profile-trigger').on('click', function (e) {
@@ -319,7 +473,7 @@
       const current = getCurrentPageName();
       if (current === href || current === href.replace('.html', '')) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast('Already on this page', `Viewing ${$(this).text().trim()}.`, 'info');
+        showToast('Already on this page', `Viewing ${$(this).text().trim()}.`, 'info', { skipLog: true });
         return;
       }
       window.location.assign(href);
@@ -430,6 +584,7 @@
     $('[data-user-name]').text(data.user.name);
     $('[data-user-email]').text(data.user.email);
     $('[data-user-initials]').text(getInitials(data.user.name));
+    refreshNotificationUI(data);
   }
 
   function ensureToastContainer() {
@@ -444,7 +599,25 @@
     return container;
   }
 
-  function showToast(title, message = '', type = 'success') {
+  function addNotificationMessage(title, message, type = 'info', href = '') {
+    if (!document.getElementById('app-shell')) return;
+    const data = global.WalletStorage.loadData();
+    const list = Array.isArray(data.notifications) ? data.notifications : [];
+    list.unshift({
+      id: global.WalletStorage.generateId('msg'),
+      title: String(title || 'Notification'),
+      meta: String(message || ''),
+      type,
+      href,
+      read: false,
+      createdAt: Date.now(),
+    });
+    data.notifications = list.slice(0, 20);
+    global.WalletStorage.saveData(data);
+    refreshNotificationUI(data);
+  }
+
+  function showToast(title, message = '', type = 'success', options = {}) {
     const container = ensureToastContainer();
     const iconMap = {
       success: 'check-circle-2',
@@ -460,14 +633,31 @@
         <div class="toast-title">${escapeHtml(title)}</div>
         ${message ? `<div class="toast-message">${escapeHtml(message)}</div>` : ''}
       </div>
+      <button type="button" class="toast-close" aria-label="Dismiss notification">
+        <i data-lucide="x"></i>
+      </button>
     `;
     container.appendChild(toast);
     refreshIcons();
     requestAnimationFrame(() => toast.classList.add('is-visible'));
-    setTimeout(() => {
+
+    const dismiss = () => {
       toast.classList.remove('is-visible');
       setTimeout(() => toast.remove(), 260);
-    }, 3400);
+    };
+
+    const timer = setTimeout(dismiss, 4200);
+    const closeBtn = toast.querySelector('.toast-close');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        clearTimeout(timer);
+        dismiss();
+      });
+    }
+
+    if (!options || !options.skipLog) {
+      addNotificationMessage(title, message, type, (options && options.href) || '');
+    }
   }
 
   function showConfirmModal({ title, message, confirmLabel = 'Confirm', danger = false, onConfirm }) {
@@ -857,6 +1047,7 @@
 
   $(function () {
     bootShell();
+    surfacePendingAlertToasts(global.WalletStorage.loadData());
     initLandingFaq();
     initLoginPage();
     initSettingsPage();
@@ -869,6 +1060,7 @@
     animateValue,
     animateCurrency,
     updateSidebarBalance,
+    refreshNotificationUI,
     showToast,
     showConfirmModal,
     escapeHtml,

@@ -243,6 +243,32 @@ th.amount-col,
   line-height: 1.4;
 }
 
+.toast-close {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.toast-close:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+}
+
+.toast-close i,
+.toast-close svg {
+  width: 14px;
+  height: 14px;
+}
+
 /* Confirmation & Action Modals */
 .modal-backdrop {
   position: fixed;

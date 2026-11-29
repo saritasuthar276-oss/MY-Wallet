@@ -365,6 +365,7 @@
           createdAt: Date.now() - 86400000 * 5,
         },
       ],
+      notifications: [],
     };
   }
 
@@ -381,6 +382,7 @@
       udhaarGiven: parsed && Array.isArray(parsed.udhaarGiven) ? parsed.udhaarGiven : seed.udhaarGiven,
       udhaarTaken: parsed && Array.isArray(parsed.udhaarTaken) ? parsed.udhaarTaken : seed.udhaarTaken,
       repayments: parsed && Array.isArray(parsed.repayments) ? parsed.repayments : seed.repayments,
+      notifications: parsed && Array.isArray(parsed.notifications) ? parsed.notifications : [],
     };
     if (!merged.user.currencySymbol) {
       merged.user.currencySymbol = CURRENCY_SYMBOLS[merged.user.currency] || '₹';
@@ -480,6 +482,7 @@
       udhaarGiven: [],
       udhaarTaken: [],
       repayments: [],
+      notifications: [],
     };
   }
 
@@ -587,6 +590,7 @@
       udhaarGiven: [],
       udhaarTaken: [],
       repayments: [],
+      notifications: [],
     };
     return saveData(empty);
   }

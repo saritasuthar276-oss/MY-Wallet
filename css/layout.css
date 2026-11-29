@@ -345,6 +345,10 @@ body.sidebar-collapsed .main-wrapper {
   justify-content: center;
 }
 
+.notification-count.is-empty {
+  display: none;
+}
+
 .profile-trigger {
   display: inline-flex;
   align-items: center;
@@ -445,9 +449,51 @@ body.sidebar-collapsed .main-wrapper {
 }
 
 .notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--border-subtle);
   font-size: 0.8125rem;
+  transition: background var(--transition-fast);
+}
+
+.notification-item:hover {
+  background: var(--bg-hover);
+}
+
+.notification-item.is-unread {
+  background: rgba(214, 182, 108, 0.06);
+}
+
+.notification-item-icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-primary);
+  margin-top: 1px;
+}
+
+.notification-item--success .notification-item-icon { color: var(--income-green); }
+.notification-item--warning .notification-item-icon { color: var(--warning-orange); }
+.notification-item--error .notification-item-icon { color: var(--expense-red); }
+.notification-item--info .notification-item-icon { color: var(--gold-primary); }
+
+.notification-item-icon i,
+.notification-item-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.notification-item-body {
+  flex: 1;
+  min-width: 0;
 }
 
 .notification-item:last-child {
@@ -463,6 +509,30 @@ body.sidebar-collapsed .main-wrapper {
 .notification-item-meta {
   color: var(--text-muted);
   font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.notification-item-time {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dropdown-clear-btn {
+  border: none;
+  background: transparent;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: var(--gold-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dropdown-clear-btn:hover {
+  background: var(--bg-hover);
+  color: var(--gold-champagne);
 }
 
 /* Main Viewport Content Container */
