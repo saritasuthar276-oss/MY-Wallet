@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daily Activity — MY WALLET</title>
+    <meta name="description" content="Review daily income, expenses, and net cash activity by date." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/dark-theme.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <div class="main-wrapper">
+        <main class="page-content" id="daily-activity-page">
+          <div class="page-title-row">
+            <div>
+              <div class="page-breadcrumb">MY WALLET · Daily Ledger</div>
+              <h1 class="page-heading">Daily Activity</h1>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn btn-gold" id="daily-quick-add-btn">
+                <i data-lucide="plus"></i>
+                <span>Add Activity</span>
+              </button>
+            </div>
+          </div>
+
+          <section class="page-banner" aria-label="Daily activity banner">
+            <div class="page-banner-media">
+              <img
+                src="assets/images/banner-daily-activity.jpg"
+                alt="Person reviewing daily expenses in a notebook with smartphone and calculator"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+              />
+            </div>
+            <div class="page-banner-scrim" aria-hidden="true"></div>
+            <div class="page-banner-content">
+              <span class="banner-kicker">Day-by-Day Cash Audit</span>
+              <h2 class="banner-title">Track every rupee that moves today</h2>
+              <p class="banner-subtitle">
+                Inspect today's inflows, outflows, and net daily movement—or jump to any historical date in one click.
+              </p>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Filter Activity Date</h2>
+                <p class="card-subtitle">Showing ledger entries for <strong id="daily-selected-label" class="text-gold">Today</strong></p>
+              </div>
+              <div class="page-actions">
+                <label for="daily-date-filter" class="sr-only">Select date</label>
+                <input type="date" id="daily-date-filter" class="form-control" style="width:auto;min-width:170px" />
+                <button type="button" class="btn btn-secondary" id="daily-today-btn">Today</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="kpi-grid kpi-grid--3">
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Day's Income</span>
+                <span class="kpi-icon"><i data-lucide="arrow-down-left"></i></span>
+              </div>
+              <div class="kpi-value text-income" id="daily-income-value">₹0</div>
+              <div class="kpi-meta">Credited on selected date</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Day's Expenses</span>
+                <span class="kpi-icon"><i data-lucide="arrow-up-right"></i></span>
+              </div>
+              <div class="kpi-value text-expense" id="daily-expense-value">₹0</div>
+              <div class="kpi-meta">Spent on selected date</div>
+            </article>
+
+            <article class="kpi-card kpi-card--featured">
+              <div class="kpi-top">
+                <span class="kpi-label">Net Daily Activity</span>
+                <span class="kpi-icon"><i data-lucide="activity"></i></span>
+              </div>
+              <div class="kpi-value" id="daily-net-value">₹0</div>
+              <div class="kpi-meta">Income minus expenses</div>
+            </article>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Daily Activity Ledger</h2>
+                <p class="card-subtitle">Complete breakdown of all movements on the selected date</p>
+              </div>
+              <a href="transactions.html" class="btn btn-ghost btn-sm">Open Full History</a>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Entry</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th class="amount-col">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="daily-activity-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="daily-quick-modal" role="dialog" aria-modal="true" aria-labelledby="daily-modal-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 class="modal-title" id="daily-modal-title">Add Daily Activity</h3>
+          <button type="button" class="action-icon-btn" id="daily-modal-close" aria-label="Close modal">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <form id="daily-quick-form" novalidate>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:14px">
+            <div class="form-group">
+              <label for="daily-activity-type" class="form-label">Activity Type</label>
+              <select id="daily-activity-type" name="type" class="form-control">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="daily-activity-amount" class="form-label">Amount</label>
+              <input type="number" step="0.01" min="0.01" id="daily-activity-amount" name="amount" class="form-control" placeholder="0.00" required />
+              <div class="form-error" data-error-for="amount"></div>
+            </div>
+            <div class="form-group">
+              <label for="daily-activity-category" class="form-label">Category</label>
+              <select id="daily-activity-category" name="category" class="form-control">
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Bills">Bills</option>
+                <option value="Health">Health</option>
+                <option value="Education">Education</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Salary">Salary</option>
+                <option value="Freelancing">Freelancing</option>
+                <option value="Business">Business</option>
+                <option value="Other">Other</option>
+              </select>
+              <div class="form-error" data-error-for="category"></div>
+            </div>
+            <div class="form-group">
+              <label for="daily-activity-date" class="form-label">Date</label>
+              <input type="date" id="daily-activity-date" name="date" class="form-control" required />
+              <div class="form-error" data-error-for="date"></div>
+            </div>
+            <div class="form-group">
+              <label for="daily-activity-desc" class="form-label">Description / Source</label>
+              <input type="text" id="daily-activity-desc" name="description" class="form-control" placeholder="Brief note" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="daily-modal-cancel">Cancel</button>
+            <button type="submit" class="btn btn-gold">Save Activity</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/calculations.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/transactions.js"></script>
+  </body>
+</html>

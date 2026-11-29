@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Udhaar Manager — MY WALLET</title>
+    <meta name="description" content="Reconcile Udhaar Given and Taken with partial repayments, full settlements, and repayment history." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/dark-theme.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <div class="main-wrapper">
+        <main class="page-content" id="udhaar-manager-page">
+          <div class="page-title-row">
+            <div>
+              <div class="page-breadcrumb">MY WALLET · Udhaar Ledger</div>
+              <h1 class="page-heading">Udhaar Manager</h1>
+            </div>
+            <div class="page-actions">
+              <a href="udhaar-given.html" class="btn btn-secondary">Add Given</a>
+              <a href="udhaar-taken.html" class="btn btn-gold">Add Taken</a>
+            </div>
+          </div>
+
+          <section class="page-banner" aria-label="Udhaar Manager banner">
+            <div class="page-banner-media pos-right">
+              <img
+                src="assets/images/banner-transactions-cards.jpg"
+                alt="Financial ledger sheets and metallic cards representing repayment reconciliation"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+              />
+            </div>
+            <div class="page-banner-scrim" aria-hidden="true"></div>
+            <div class="page-banner-content">
+              <span class="banner-kicker">Settlement &amp; Reconciliation</span>
+              <h2 class="banner-title">Balance every receivable and payable</h2>
+              <p class="banner-subtitle">
+                Record partial installments or settle accounts in full. Repayments adjust your cash balance directly without distorting normal income or expenses.
+              </p>
+            </div>
+          </section>
+
+          <section class="kpi-grid kpi-grid--3">
+            <article class="kpi-card kpi-card--featured">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Receivable</span>
+                <span class="kpi-icon"><i data-lucide="arrow-down-left"></i></span>
+              </div>
+              <div class="kpi-value text-income" id="um-total-receivable">₹0</div>
+              <div class="kpi-meta">Money others owe you</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Payable</span>
+                <span class="kpi-icon"><i data-lucide="arrow-up-right"></i></span>
+              </div>
+              <div class="kpi-value text-expense" id="um-total-payable">₹0</div>
+              <div class="kpi-meta">Money you owe others</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Pending Repayments</span>
+                <span class="kpi-icon"><i data-lucide="scale"></i></span>
+              </div>
+              <div class="kpi-value num text-gold" id="um-pending-count">0 active</div>
+              <div class="kpi-meta">Open person-wise accounts</div>
+            </article>
+          </section>
+
+          <section class="card">
+            <div class="filter-bar filter-bar--compact">
+              <div class="form-group">
+                <label for="um-search" class="form-label">Search Person or Notes</label>
+                <input type="search" id="um-search" class="form-control" placeholder="Search person name..." />
+              </div>
+              <div class="form-group">
+                <label for="um-type-filter" class="form-label">Ledger Side</label>
+                <select id="um-type-filter" class="form-control">
+                  <option value="ALL">All (Given &amp; Taken)</option>
+                  <option value="received">Udhaar Given (Receivable)</option>
+                  <option value="made">Udhaar Taken (Payable)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="um-status-filter" class="form-label">Status</label>
+                <select id="um-status-filter" class="form-control">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Partial">Partial</option>
+                  <option value="Settled">Settled</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Person-Wise Udhaar Records</h2>
+                <p class="card-subtitle">Choose Partial or Full Settle to record repayments</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Person &amp; Direction</th>
+                    <th class="amount-col">Principal</th>
+                    <th class="amount-col">Repaid</th>
+                    <th class="amount-col">Remaining</th>
+                    <th>Status</th>
+                    <th class="amount-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="um-records-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Repayment History</h2>
+                <p class="card-subtitle">Chronological record of all settlements received and made</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Person &amp; Notes</th>
+                    <th>Direction</th>
+                    <th>Date</th>
+                    <th class="amount-col">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="um-history-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="repay-modal" role="dialog" aria-modal="true" aria-labelledby="repay-modal-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 class="modal-title" id="repay-modal-title">Record Partial Repayment</h3>
+          <button type="button" class="action-icon-btn" id="repay-modal-close" aria-label="Close modal">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <form id="repay-form" novalidate>
+          <input type="hidden" id="repay-udhaar-id" />
+          <input type="hidden" id="repay-direction" />
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:14px">
+            <div class="text-gold" style="font-weight:600" id="repay-person-label"></div>
+            <div class="form-group">
+              <label for="repay-amount" class="form-label">Repayment Amount <span class="required-mark">*</span></label>
+              <input type="number" step="0.01" min="0.01" id="repay-amount" name="repayAmount" class="form-control" placeholder="0.00" required />
+              <div class="form-error" data-error-for="repayAmount"></div>
+            </div>
+            <div class="form-group">
+              <label for="repay-date" class="form-label">Date <span class="required-mark">*</span></label>
+              <input type="date" id="repay-date" name="repayDate" class="form-control" required />
+              <div class="form-error" data-error-for="repayDate"></div>
+            </div>
+            <div class="form-group">
+              <label for="repay-notes" class="form-label">Notes</label>
+              <input type="text" id="repay-notes" name="repayNotes" class="form-control" placeholder="e.g., UPI installment #2" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="repay-modal-cancel">Cancel</button>
+            <button type="submit" class="btn btn-gold">Save Repayment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/calculations.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/udhaar.js"></script>
+  </body>
+</html>

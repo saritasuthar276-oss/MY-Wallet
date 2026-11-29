@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Expenses — MY WALLET</title>
+    <meta name="description" content="Log and categorize daily expenses across Food, Shopping, Travel, Education, Bills, Health, and Entertainment." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/dark-theme.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <div class="main-wrapper">
+        <main class="page-content" id="expense-page">
+          <div class="page-title-row">
+            <div>
+              <div class="page-breadcrumb">MY WALLET · Cash Flow</div>
+              <h1 class="page-heading">Expenses Ledger</h1>
+            </div>
+            <div class="page-actions">
+              <a href="budget.html" class="btn btn-secondary">Check Budgets</a>
+            </div>
+          </div>
+
+          <section class="page-banner" aria-label="Expenses management banner">
+            <div class="page-banner-media">
+              <img
+                src="assets/images/banner-expenses-shopping.jpg"
+                alt="Luxury shopping bags and dark payment card representing personal spending"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+              />
+            </div>
+            <div class="page-banner-scrim" aria-hidden="true"></div>
+            <div class="page-banner-content">
+              <span class="banner-kicker">Outflows &amp; Spending</span>
+              <h2 class="banner-title">Keep every purchase intentional</h2>
+              <p class="banner-subtitle">
+                Categorize spending across Food, Shopping, Travel, Education, Bills, and Health while automatically updating your monthly budget caps.
+              </p>
+            </div>
+          </section>
+
+          <section class="kpi-grid kpi-grid--3">
+            <article class="kpi-card kpi-card--featured">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Recorded Expenses</span>
+                <span class="kpi-icon"><i data-lucide="trending-down"></i></span>
+              </div>
+              <div class="kpi-value text-expense" id="expense-total-metric">₹0</div>
+              <div class="kpi-meta">All-time tracked spending</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">This Month's Spending</span>
+                <span class="kpi-icon"><i data-lucide="calendar"></i></span>
+              </div>
+              <div class="kpi-value" id="expense-month-metric">₹0</div>
+              <div class="kpi-meta">Current calendar month</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Expense Entries</span>
+                <span class="kpi-icon"><i data-lucide="receipt"></i></span>
+              </div>
+              <div class="kpi-value num" id="expense-count-metric">0</div>
+              <div class="kpi-meta">Logged receipts</div>
+            </article>
+          </section>
+
+          <section class="grid-split">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" id="expense-form-title">Add Expense</h2>
+                  <p class="card-subtitle">Deducts from balance and updates category budgets</p>
+                </div>
+              </div>
+              <form id="add-expense-form" novalidate style="display:flex;flex-direction:column;gap:14px">
+                <input type="hidden" id="expense-edit-id" value="" />
+                <div class="form-group">
+                  <label for="expense-amount" class="form-label">Amount <span class="required-mark">*</span></label>
+                  <input type="number" step="0.01" min="0.01" id="expense-amount" name="amount" class="form-control" placeholder="0.00" required />
+                  <div class="form-error" data-error-for="amount"></div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="expense-category" class="form-label">Category <span class="required-mark">*</span></label>
+                    <select id="expense-category" name="category" class="form-control" required>
+                      <option value="Food">Food</option>
+                      <option value="Shopping">Shopping</option>
+                      <option value="Travel">Travel</option>
+                      <option value="Education">Education</option>
+                      <option value="Bills">Bills</option>
+                      <option value="Health">Health</option>
+                      <option value="Entertainment">Entertainment</option>
+                      <option value="Other">Other</option>
+                    </select>
+                    <div class="form-error" data-error-for="category"></div>
+                  </div>
+                  <div class="form-group">
+                    <label for="expense-date" class="form-label">Date <span class="required-mark">*</span></label>
+                    <input type="date" id="expense-date" name="date" class="form-control" required />
+                    <div class="form-error" data-error-for="date"></div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="expense-method" class="form-label">Payment Method</label>
+                  <select id="expense-method" name="paymentMethod" class="form-control">
+                    <option value="UPI">UPI</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Debit Card">Debit Card</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Cash">Cash</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="expense-description" class="form-label">Description</label>
+                  <textarea id="expense-description" name="description" class="form-control" placeholder="Merchant or purchase notes"></textarea>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-gold" style="flex:1">
+                    <i data-lucide="check"></i>
+                    <span id="expense-submit-label">Save Expense</span>
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="expense-cancel-edit" style="display:none">Cancel</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recorded Expenses History</h2>
+                  <p class="card-subtitle">Sorted from most recent outflow</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Category &amp; Notes</th>
+                      <th>Method</th>
+                      <th>Date</th>
+                      <th class="amount-col">Amount</th>
+                      <th class="amount-col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="expense-list-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/calculations.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/expenses.js"></script>
+  </body>
+</html>

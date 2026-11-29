@@ -1,0 +1,188 @@
+/* ==========================================================================
+   MY WALLET — Form Controls, Validation States & Filter Bars
+   ========================================================================== */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group--full {
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.form-label .required-mark {
+  color: var(--gold-primary);
+}
+
+.form-control {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  font-size: 0.9375rem;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--gold-primary);
+  background: var(--bg-elevated);
+}
+
+.form-control.is-invalid {
+  border-color: var(--expense-red);
+}
+
+textarea.form-control {
+  min-height: 98px;
+  resize: vertical;
+}
+
+.input-with-prefix {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-prefix {
+  position: absolute;
+  left: 14px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--gold-primary);
+  pointer-events: none;
+}
+
+.input-with-prefix .form-control {
+  padding-left: 36px;
+}
+
+.input-with-icon,
+.input-with-action {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-leading-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  color: var(--text-muted);
+  pointer-events: none;
+  transition: color var(--transition-fast);
+}
+
+.input-with-icon:focus-within .input-leading-icon {
+  color: var(--gold-primary);
+}
+
+.input-with-icon .form-control {
+  padding-left: 42px;
+}
+
+.input-with-action .form-control {
+  padding-right: 44px;
+}
+
+.input-action-btn {
+  position: absolute;
+  right: 6px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.input-action-btn:hover {
+  color: var(--text-main);
+}
+
+.input-action-btn i,
+.input-action-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.form-error {
+  font-size: 0.75rem;
+  color: var(--expense-red);
+  min-height: 16px;
+}
+
+.form-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--gold-primary);
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+/* Filter Toolbars */
+.filter-bar {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.4fr) repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.filter-bar--compact {
+  grid-template-columns: minmax(200px, 1.5fr) repeat(2, minmax(0, 1fr)) auto;
+}

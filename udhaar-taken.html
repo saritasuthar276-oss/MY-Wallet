@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Udhaar Taken — MY WALLET</title>
+    <meta name="description" content="Record borrowed money and track pending payables and repayment schedules." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/dark-theme.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <div class="main-wrapper">
+        <main class="page-content" id="udhaar-taken-page">
+          <div class="page-title-row">
+            <div>
+              <div class="page-breadcrumb">MY WALLET · Udhaar Ledger</div>
+              <h1 class="page-heading">Udhaar Taken (Payables)</h1>
+            </div>
+            <div class="page-actions">
+              <a href="udhaar-manager.html" class="btn btn-gold">Open Udhaar Manager</a>
+            </div>
+          </div>
+
+          <section class="page-banner" aria-label="Udhaar Taken banner">
+            <div class="page-banner-media">
+              <img
+                src="assets/images/banner-udhaar-taken.jpg"
+                alt="Organized repayment schedule planner, desk lamp, and notebook on dark desk"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+              />
+            </div>
+            <div class="page-banner-scrim" aria-hidden="true"></div>
+            <div class="page-banner-content">
+              <span class="banner-kicker">Responsible Borrowing Plan</span>
+              <h2 class="banner-title">Stay ahead of every obligation</h2>
+              <p class="banner-subtitle">
+                Borrowed cash increases available balance and tracks as a payable liability—never distorted as personal income.
+              </p>
+            </div>
+          </section>
+
+          <section class="kpi-grid kpi-grid--3">
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Borrowed</span>
+                <span class="kpi-icon"><i data-lucide="landmark"></i></span>
+              </div>
+              <div class="kpi-value" id="ut-total-borrowed">₹0</div>
+              <div class="kpi-meta">Principal borrowed</div>
+            </article>
+            <article class="kpi-card kpi-card--featured">
+              <div class="kpi-top">
+                <span class="kpi-label">Pending Payable</span>
+                <span class="kpi-icon"><i data-lucide="alert-circle"></i></span>
+              </div>
+              <div class="kpi-value text-expense" id="ut-total-pending">₹0</div>
+              <div class="kpi-meta">Remaining to pay back</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Amount Repaid</span>
+                <span class="kpi-icon"><i data-lucide="check-circle-2"></i></span>
+              </div>
+              <div class="kpi-value text-income" id="ut-total-repaid">₹0</div>
+              <div class="kpi-meta">Repayments completed</div>
+            </article>
+          </section>
+
+          <section class="grid-split">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Add Udhaar Taken</h2>
+                  <p class="card-subtitle">Creates a payable obligation entry</p>
+                </div>
+              </div>
+              <form id="udhaar-taken-form" novalidate style="display:flex;flex-direction:column;gap:14px">
+                <div class="form-group">
+                  <label for="ut-person" class="form-label">Lender Name <span class="required-mark">*</span></label>
+                  <input type="text" id="ut-person" name="personName" class="form-control" placeholder="Full name of lender" required />
+                  <div class="form-error" data-error-for="personName"></div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="ut-phone" class="form-label">Phone Number</label>
+                    <input type="tel" id="ut-phone" name="phone" class="form-control" placeholder="+91 98990 00000" />
+                    <div class="form-error" data-error-for="phone"></div>
+                  </div>
+                  <div class="form-group">
+                    <label for="ut-amount" class="form-label">Amount Borrowed <span class="required-mark">*</span></label>
+                    <input type="number" step="0.01" min="0.01" id="ut-amount" name="amount" class="form-control" placeholder="0.00" required />
+                    <div class="form-error" data-error-for="amount"></div>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="ut-date" class="form-label">Date Borrowed <span class="required-mark">*</span></label>
+                    <input type="date" id="ut-date" name="date" class="form-control" required />
+                    <div class="form-error" data-error-for="date"></div>
+                  </div>
+                  <div class="form-group">
+                    <label for="ut-due-date" class="form-label">Due Date</label>
+                    <input type="date" id="ut-due-date" name="dueDate" class="form-control" />
+                    <div class="form-error" data-error-for="dueDate"></div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="ut-notes" class="form-label">Notes</label>
+                  <textarea id="ut-notes" name="notes" class="form-control" placeholder="Reason or repayment commitment"></textarea>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-gold" style="width:100%">
+                    <i data-lucide="plus"></i>
+                    <span>Record Udhaar Taken</span>
+                  </button>
+                </div>
+              </form>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Borrowing Records</h2>
+                  <p class="card-subtitle">Track pending payables and settlement status</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Lender</th>
+                      <th>Date</th>
+                      <th>Due Date</th>
+                      <th class="amount-col">Borrowed</th>
+                      <th class="amount-col">Pending</th>
+                      <th>Status</th>
+                      <th class="amount-col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="udhaar-taken-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/calculations.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/udhaar.js"></script>
+  </body>
+</html>

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — MY WALLET</title>
+    <meta name="description" content="Sign in to MY WALLET to access your personal finance ledger, Udhaar tracker, and analytics." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/dark-theme.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div class="auth-shell" id="login-page">
+      <section class="auth-visual" aria-label="MY WALLET brand showcase">
+        <img
+          src="assets/images/banner-login-vault.jpg"
+          alt="Black leather financial ledger, brushed champagne-gold payment card, and brass fountain pen on dark marble"
+          referrerpolicy="no-referrer"
+          onerror="this.style.display='none'"
+        />
+        <div class="auth-visual-scrim" aria-hidden="true"></div>
+        <div class="auth-visual-top">
+          <a href="index.html" class="brand-lockup">
+            <span class="brand-mark">MW</span>
+            <span class="brand-wordmark" style="color:#FFFFFF">MY WALLET</span>
+          </a>
+        </div>
+        <div class="auth-visual-content">
+          <span class="banner-kicker">Private Wealth &amp; Ledger</span>
+          <h1 class="banner-title">Your Money. Your Control.</h1>
+          <p class="banner-subtitle">
+            Private financial clarity across cash flow, Udhaar settlements, category budgets, and long-term savings goals.
+          </p>
+          <div class="auth-meta-strip">
+            <span>Cash Flow</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>Udhaar Ledger</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>Budget Planner</span>
+          </div>
+        </div>
+      </section>
+
+      <main class="auth-panel">
+        <div class="auth-card">
+          <div class="auth-tabs" role="tablist" aria-label="Account Access Mode">
+            <button type="button" class="auth-tab-btn is-active" id="tab-signin" data-auth-mode="login" role="tab" aria-selected="true">
+              Sign In
+            </button>
+            <button type="button" class="auth-tab-btn" id="tab-signup" data-auth-mode="signup" role="tab" aria-selected="false">
+              Sign Up
+            </button>
+          </div>
+
+          <div class="auth-card-header">
+            <p class="section-kicker" id="auth-kicker">Member Access</p>
+            <h2 class="auth-title" id="auth-title">Sign in to your ledger</h2>
+            <p class="auth-subtitle" id="auth-subtitle">
+              Enter your credentials to continue, or explore immediately with the seeded demo account.
+            </p>
+          </div>
+
+          <form id="login-form" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="login-email" class="form-label">Email Address <span class="required-mark">*</span></label>
+              <div class="input-with-icon">
+                <i data-lucide="mail" class="input-leading-icon" aria-hidden="true"></i>
+                <input
+                  type="email"
+                  id="login-email"
+                  name="email"
+                  class="form-control"
+                  placeholder="aarav.mehta@mywallet.in"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+              <div class="form-error" data-error-for="email"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="login-password" class="form-label">Password <span class="required-mark">*</span></label>
+              <div class="input-with-icon input-with-action">
+                <i data-lucide="lock" class="input-leading-icon" aria-hidden="true"></i>
+                <input
+                  type="password"
+                  id="login-password"
+                  name="password"
+                  class="form-control"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="input-action-btn"
+                  id="toggle-password-btn"
+                  data-toggle-password="#login-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+              <div class="form-error" data-error-for="password"></div>
+            </div>
+
+            <div class="checkbox-row">
+              <label class="checkbox-label" for="login-remember">
+                <input type="checkbox" id="login-remember" />
+                <span>Remember Me</span>
+              </label>
+              <a href="index.html" class="auth-back-link">Back to Home</a>
+            </div>
+
+            <button type="submit" class="btn btn-gold auth-signin-btn">
+              <i data-lucide="log-in"></i>
+              <span>Sign In</span>
+            </button>
+
+            <div class="auth-divider" aria-hidden="true"><span>or</span></div>
+
+            <button type="button" id="demo-login-btn" class="btn btn-secondary" style="width:100%;min-height:44px">
+              <i data-lucide="arrow-right"></i>
+              <span>Demo Login (Instant Access)</span>
+            </button>
+
+            <div class="auth-switch-row">
+              <span>Don't have an account?</span>
+              <button type="button" class="auth-switch-link" data-auth-mode="signup">Create New Account</button>
+            </div>
+          </form>
+
+          <form id="signup-form" class="auth-form" novalidate hidden>
+            <div class="form-group">
+              <label for="signup-name" class="form-label">Full Name <span class="required-mark">*</span></label>
+              <div class="input-with-icon">
+                <i data-lucide="user" class="input-leading-icon" aria-hidden="true"></i>
+                <input
+                  type="text"
+                  id="signup-name"
+                  name="name"
+                  class="form-control"
+                  placeholder="e.g. Rohan Sharma"
+                  autocomplete="name"
+                  required
+                />
+              </div>
+              <div class="form-error" data-error-for="name"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="signup-email" class="form-label">Email Address <span class="required-mark">*</span></label>
+              <div class="input-with-icon">
+                <i data-lucide="mail" class="input-leading-icon" aria-hidden="true"></i>
+                <input
+                  type="email"
+                  id="signup-email"
+                  name="email"
+                  class="form-control"
+                  placeholder="rohan.sharma@example.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+              <div class="form-error" data-error-for="email"></div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="signup-currency" class="form-label">Currency</label>
+                <select id="signup-currency" name="currency" class="form-control">
+                  <option value="INR">INR (₹)</option>
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="AED">AED (د.إ)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="signup-opening-balance" class="form-label">Opening Balance</label>
+                <input
+                  type="number"
+                  id="signup-opening-balance"
+                  name="openingBalance"
+                  class="form-control"
+                  min="0"
+                  step="0.01"
+                  value="0"
+                  placeholder="0"
+                />
+                <div class="form-error" data-error-for="openingBalance"></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="signup-password" class="form-label">Password <span class="required-mark">*</span></label>
+              <div class="input-with-icon input-with-action">
+                <i data-lucide="lock" class="input-leading-icon" aria-hidden="true"></i>
+                <input
+                  type="password"
+                  id="signup-password"
+                  name="password"
+                  class="form-control"
+                  placeholder="Minimum 6 characters"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="input-action-btn"
+                  id="toggle-signup-password-btn"
+                  data-toggle-password="#signup-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+              <div class="form-error" data-error-for="password"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="signup-confirm-password" class="form-label">Confirm Password <span class="required-mark">*</span></label>
+              <div class="input-with-icon input-with-action">
+                <i data-lucide="shield-check" class="input-leading-icon" aria-hidden="true"></i>
+                <input
+                  type="password"
+                  id="signup-confirm-password"
+                  name="confirmPassword"
+                  class="form-control"
+                  placeholder="Re-enter your password"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="input-action-btn"
+                  id="toggle-signup-confirm-btn"
+                  data-toggle-password="#signup-confirm-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+              <div class="form-error" data-error-for="confirmPassword"></div>
+            </div>
+
+            <button type="submit" class="btn btn-gold auth-signin-btn">
+              <i data-lucide="user-plus"></i>
+              <span>Create Account</span>
+            </button>
+
+            <div class="auth-switch-row">
+              <span>Already registered? <button type="button" class="auth-switch-link" data-auth-mode="login">Sign In</button></span>
+              <a href="index.html" class="auth-back-link">Back to Home</a>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/calculations.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

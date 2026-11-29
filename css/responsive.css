@@ -1,0 +1,165 @@
+/* ==========================================================================
+   MY WALLET — Responsive Rules (Laptop, Tablet & Mobile)
+   ========================================================================== */
+
+@media (max-width: 1280px) {
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .grid-charts {
+    grid-template-columns: 1fr;
+  }
+
+  .card-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 248px;
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  body.sidebar-mobile-open .sidebar {
+    transform: translateX(0);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .sidebar-close-btn {
+    display: inline-flex;
+  }
+
+  .main-wrapper {
+    margin-left: 0;
+  }
+
+  .grid-split,
+  .grid-2,
+  .auth-shell,
+  .bento-grid,
+  .faq-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .faq-intro {
+    position: static;
+  }
+
+  .bento-card--wide {
+    grid-column: span 1;
+  }
+
+  .auth-visual {
+    min-height: 260px;
+    padding: 28px 24px;
+    gap: 24px;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-bar--compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .proof-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 0 16px;
+    gap: 10px;
+  }
+
+  .topbar-date,
+  .profile-name {
+    display: none;
+  }
+
+  .topbar-search {
+    max-width: none;
+  }
+
+  .page-content {
+    padding: 20px 16px 40px;
+    gap: 20px;
+  }
+
+  .page-banner {
+    min-height: 185px;
+    padding: 24px 20px;
+  }
+
+  .kpi-grid,
+  .kpi-grid--3,
+  .kpi-grid--4,
+  .card-grid-3,
+  .card-grid-2,
+  .form-grid,
+  .filter-bar,
+  .filter-bar--compact {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .landing-header {
+    padding: 0 18px;
+    gap: 12px;
+  }
+
+  .landing-nav {
+    display: none;
+  }
+
+  .hero-section {
+    padding: 40px 18px;
+  }
+
+  .landing-section,
+  .landing-footer {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .landing-footer,
+  .app-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .btn,
+  .icon-btn,
+  .form-control {
+    min-height: 44px;
+  }
+
+  .toast-container {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .proof-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .page-heading {
+    font-size: 1.45rem;
+  }
+}

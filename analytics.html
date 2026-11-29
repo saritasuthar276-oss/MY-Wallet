@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analytics — MY WALLET</title>
+    <meta name="description" content="Explore monthly income, expense trends, category distribution, and cash flow comparisons in MY WALLET." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/dark-theme.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <div class="main-wrapper">
+        <main class="page-content" id="analytics-page">
+          <div class="page-title-row">
+            <div>
+              <div class="page-breadcrumb">MY WALLET · Insights</div>
+              <h1 class="page-heading">Financial Analytics</h1>
+            </div>
+            <div class="segmented-bar" role="group" aria-label="Date range presets">
+              <button type="button" class="segmented-btn is-active" data-range-preset="all">All Time</button>
+              <button type="button" class="segmented-btn" data-range-preset="6m">6 Months</button>
+              <button type="button" class="segmented-btn" data-range-preset="3m">3 Months</button>
+              <button type="button" class="segmented-btn" data-range-preset="month">This Month</button>
+            </div>
+          </div>
+
+          <section class="page-banner" aria-label="Financial analytics banner">
+            <div class="page-banner-media">
+              <img
+                src="assets/images/banner-analytics-laptop.jpg"
+                alt="Financial analyst reviewing performance charts on a dark matte laptop"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+              />
+            </div>
+            <div class="page-banner-scrim" aria-hidden="true"></div>
+            <div class="page-banner-content">
+              <span class="banner-kicker">Performance Telemetry</span>
+              <h2 class="banner-title">Read your financial trajectory at a glance</h2>
+              <p class="banner-subtitle">
+                Compare monthly inflows against spending velocity, isolate top expense categories, and filter custom date intervals.
+              </p>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="analytics-from" class="form-label">From Date</label>
+                <input type="date" id="analytics-from" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label for="analytics-to" class="form-label">To Date</label>
+                <input type="date" id="analytics-to" class="form-control" />
+              </div>
+            </div>
+          </section>
+
+          <section class="kpi-grid kpi-grid--4">
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Filtered Income</span>
+                <span class="kpi-icon"><i data-lucide="trending-up"></i></span>
+              </div>
+              <div class="kpi-value text-income" id="analytics-total-income">₹0</div>
+              <div class="kpi-meta">Selected date range</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Filtered Expenses</span>
+                <span class="kpi-icon"><i data-lucide="trending-down"></i></span>
+              </div>
+              <div class="kpi-value text-expense" id="analytics-total-expense">₹0</div>
+              <div class="kpi-meta">Selected date range</div>
+            </article>
+            <article class="kpi-card kpi-card--featured">
+              <div class="kpi-top">
+                <span class="kpi-label">Net Cash Flow</span>
+                <span class="kpi-icon"><i data-lucide="bar-chart-3"></i></span>
+              </div>
+              <div class="kpi-value" id="analytics-net-flow">₹0</div>
+              <div class="kpi-meta">Income minus expenses</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Savings Margin</span>
+                <span class="kpi-icon"><i data-lucide="percent"></i></span>
+              </div>
+              <div class="kpi-value text-gold num" id="analytics-savings-rate">0%</div>
+              <div class="kpi-meta">Retained income ratio</div>
+            </article>
+          </section>
+
+          <section class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Monthly Income Trend</h2>
+                  <p class="card-subtitle">6-month earnings progression</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="analytics-income-chart" aria-label="Monthly income trend chart"></canvas>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Monthly Expense Trend</h2>
+                  <p class="card-subtitle">6-month spending curve</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="analytics-expense-chart" aria-label="Monthly expense trend chart"></canvas>
+              </div>
+            </article>
+          </section>
+
+          <section class="grid-charts">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Income vs Expense Comparison</h2>
+                  <p class="card-subtitle">Side-by-side monthly performance</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap chart-canvas-wrap--tall">
+                <canvas id="analytics-comparison-chart" aria-label="Income versus expense bar comparison"></canvas>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Category-Wise Expenses</h2>
+                  <p class="card-subtitle">Share of total spending</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="analytics-category-chart" aria-label="Category expense breakdown chart"></canvas>
+              </div>
+            </article>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Category Spend Summary</h2>
+                <p class="card-subtitle">Ranked expenditure share for the selected interval</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Share</th>
+                    <th class="amount-col">Total Spent</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-category-table"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="js/calculations.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/analytics.js"></script>
+  </body>
+</html>

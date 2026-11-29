@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MY WALLET — Your Money. Your Control.</title>
+    <meta name="description" content="MY WALLET is a luxury personal finance management system for tracking income, expenses, Udhaar lending, budgets, savings goals, and daily financial insights." />
+    <meta property="og:title" content="MY WALLET — Your Money. Your Control." />
+    <meta property="og:description" content="Luxury personal finance management system for cash flow, Udhaar ledgers, budgets, and savings goals." />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/dark-theme.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body class="landing-body">
+    <header class="landing-header">
+      <a href="index.html" class="brand-lockup">
+        <span class="brand-mark">MW</span>
+        <span class="brand-wordmark">MY WALLET</span>
+      </a>
+      <nav class="landing-nav" aria-label="Landing Navigation">
+        <a href="#features">Capabilities</a>
+        <a href="#udhaar-discipline">Udhaar Ledger</a>
+        <a href="#faq">FAQ</a>
+        <a href="dashboard.html">Live Workspace</a>
+        <a href="login.html">Sign In</a>
+      </nav>
+      <div class="page-actions">
+        <a href="login.html" class="btn btn-gold">Get Started</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero-section">
+        <div class="hero-media">
+          <img
+            src="assets/images/hero-luxury-wallet.jpg"
+            alt="Matte black leather wallet, champagne gold pen, smartphone, and timepiece on obsidian slate"
+            referrerpolicy="no-referrer"
+            onerror="this.style.display='none'"
+          />
+        </div>
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <div class="hero-content">
+            <span class="hero-kicker">Private Wealth &amp; Daily Ledger</span>
+            <h1 class="hero-headline">MY WALLET</h1>
+            <p class="hero-tagline">Your Money. Your Control.</p>
+            <p class="hero-description">
+              A disciplined personal finance command center engineered for real cash-flow clarity. Track income, categorize expenses, reconcile Udhaar lending and borrowing without double-counting, and plan savings milestones in one refined ledger.
+            </p>
+            <div class="hero-actions">
+              <a href="login.html" class="btn btn-gold">
+                <span>Get Started</span>
+                <i data-lucide="arrow-right"></i>
+              </a>
+              <a href="dashboard.html" class="btn btn-secondary">
+                <span>Open Dashboard</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="landing-section" id="features">
+        <div class="section-header">
+          <span class="section-kicker">Core Architecture</span>
+          <h2 class="section-title">Designed for accurate personal accounting</h2>
+          <p class="text-secondary">
+            Every module connects to a unified local ledger so balances, budgets, receivables, payables, and charts update instantaneously.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-card--wide">
+            <span class="bento-index">01 · CASH FLOW PRECISION</span>
+            <h3 class="bento-title">True Available Balance &amp; Daily Ledger</h3>
+            <p class="bento-desc">
+              Monitor opening balance, income, expenses, Udhaar cash movements, and repayments with exact double-entry-inspired discipline. Savings allocations remain separated from expenses so spending analytics stay honest.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <span class="bento-index">02 · UDHAAR MANAGER</span>
+            <h3 class="bento-title">Receivables &amp; Payables</h3>
+            <p class="bento-desc">
+              Record money lent or borrowed with due dates, partial installments, and instant full settlements without inflating income or expense figures.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <span class="bento-index">03 · BUDGET PLANNER</span>
+            <h3 class="bento-title">Category Thresholds</h3>
+            <p class="bento-desc">
+              Set monthly spending ceilings across Food, Travel, Bills, Education, and Shopping with live utilization bars and warning indicators.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <span class="bento-index">04 · VISUAL ANALYTICS</span>
+            <h3 class="bento-title">Interactive Financial Charts</h3>
+            <p class="bento-desc">
+              Inspect 6-month income vs. expense velocity, category share doughnuts, and custom date-range cash flow comparisons powered by Chart.js.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <span class="bento-index">05 · GOALS &amp; DIARY</span>
+            <h3 class="bento-title">Savings &amp; Money Diary</h3>
+            <p class="bento-desc">
+              Fund dedicated milestones like an Emergency Reserve or New Laptop and capture daily financial reflections alongside your net cash summary.
+            </p>
+          </article>
+        </div>
+
+        <div class="proof-strip" id="udhaar-discipline">
+          <div>
+            <div class="proof-metric-value">15 Pages</div>
+            <div class="proof-metric-label">Dedicated financial workflows</div>
+          </div>
+          <div>
+            <div class="proof-metric-value">Zero Drift</div>
+            <div class="proof-metric-label">Exact Udhaar &amp; repayment math</div>
+          </div>
+          <div>
+            <div class="proof-metric-value">Instant</div>
+            <div class="proof-metric-label">Browser LocalStorage persistence</div>
+          </div>
+          <div>
+            <div class="proof-metric-value">CSV Ready</div>
+            <div class="proof-metric-label">One-click full ledger export</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="landing-section faq-section" id="faq" aria-labelledby="faq-heading">
+        <div class="faq-layout">
+          <div class="faq-intro">
+            <span class="section-kicker">Financial Discipline</span>
+            <h2 class="section-title" id="faq-heading">Frequently Asked Questions</h2>
+            <p class="text-secondary">
+              How MY WALLET enforces clean separation between real earnings, expenses, Udhaar obligations, and savings reserves.
+            </p>
+            <div style="margin-top:8px">
+              <a href="dashboard.html" class="btn btn-secondary">
+                <span>Inspect Live Ledger</span>
+                <i data-lucide="arrow-up-right"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="faq-list" id="faq-accordion">
+            <article class="faq-item is-open">
+              <h3 class="faq-question-heading">
+                <button
+                  type="button"
+                  class="faq-trigger"
+                  aria-expanded="true"
+                  aria-controls="faq-panel-1"
+                  id="faq-trigger-1"
+                >
+                  <span>How is Available Balance calculated in MY WALLET?</span>
+                  <i data-lucide="chevron-down" class="faq-chevron"></i>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-1" role="region" aria-labelledby="faq-trigger-1">
+                <div class="faq-answer">
+                  Available Balance reflects your true liquid cash position using the formula: Opening Balance + Total Income + Total Udhaar Taken + Repayments Received − Total Expenses − Total Udhaar Given − Repayments Made. Every addition, edit, or deletion across any module recalculates this figure immediately.
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <h3 class="faq-question-heading">
+                <button
+                  type="button"
+                  class="faq-trigger"
+                  aria-expanded="false"
+                  aria-controls="faq-panel-2"
+                  id="faq-trigger-2"
+                >
+                  <span>Why isn't Udhaar Given counted as an expense, or Udhaar Taken as income?</span>
+                  <i data-lucide="chevron-down" class="faq-chevron"></i>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-2" role="region" aria-labelledby="faq-trigger-2" hidden>
+                <div class="faq-answer">
+                  Lending money (Udhaar Given) lowers cash on hand and creates a Receivable you expect back, while borrowing (Udhaar Taken) increases cash on hand alongside a Payable liability. Keeping Udhaar separate from income and expenses prevents your monthly spending and earnings analytics from being distorted.
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <h3 class="faq-question-heading">
+                <button
+                  type="button"
+                  class="faq-trigger"
+                  aria-expanded="false"
+                  aria-controls="faq-panel-3"
+                  id="faq-trigger-3"
+                >
+                  <span>How do partial and full Udhaar repayments affect my balances?</span>
+                  <i data-lucide="chevron-down" class="faq-chevron"></i>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-3" role="region" aria-labelledby="faq-trigger-3" hidden>
+                <div class="faq-answer">
+                  Recording a Repayment Received in Udhaar Manager increases Available Balance and reduces Total Receivable without double-counting as normal income. Likewise, recording a Repayment Made decreases Available Balance and reduces Total Payable without inflating your expense categories.
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <h3 class="faq-question-heading">
+                <button
+                  type="button"
+                  class="faq-trigger"
+                  aria-expanded="false"
+                  aria-controls="faq-panel-4"
+                  id="faq-trigger-4"
+                >
+                  <span>Do Savings Goal allocations reduce my monthly budget or count as expenses?</span>
+                  <i data-lucide="chevron-down" class="faq-chevron"></i>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-trigger-4" hidden>
+                <div class="faq-answer">
+                  No. Transferring funds toward goals such as an Emergency Fund, New Laptop, or Travel Fund updates your dedicated goal progress bar while keeping your expense ledger and category budgets strictly focused on actual consumption.
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <h3 class="faq-question-heading">
+                <button
+                  type="button"
+                  class="faq-trigger"
+                  aria-expanded="false"
+                  aria-controls="faq-panel-5"
+                  id="faq-trigger-5"
+                >
+                  <span>How does the Budget Planner monitor category limits and warnings?</span>
+                  <i data-lucide="chevron-down" class="faq-chevron"></i>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-5" role="region" aria-labelledby="faq-trigger-5" hidden>
+                <div class="faq-answer">
+                  Each category budget compares your configured monthly limit against expenses logged in that same category and month. Categories stay Healthy below 80%, shift to Near Limit from 80% to 99%, and surface an Exceeded warning once spending reaches or surpasses 100%.
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <h3 class="faq-question-heading">
+                <button
+                  type="button"
+                  class="faq-trigger"
+                  aria-expanded="false"
+                  aria-controls="faq-panel-6"
+                  id="faq-trigger-6"
+                >
+                  <span>Where is my data stored, and how can I back up or reset my ledger?</span>
+                  <i data-lucide="chevron-down" class="faq-chevron"></i>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-6" role="region" aria-labelledby="faq-trigger-6" hidden>
+                <div class="faq-answer">
+                  All records are persisted locally in your browser via LocalStorage so edits survive refreshes with zero external servers. You can export your full transaction history to CSV anytime from Transactions or Settings, or restore the sample portfolio with confirmation.
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="landing-footer">
+      <span>MY WALLET · Your Money. Your Control.</span>
+      <span>Built with HTML5, CSS3, ES6 JavaScript, jQuery &amp; Chart.js</span>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/calculations.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

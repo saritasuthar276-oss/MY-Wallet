@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Savings Goals — MY WALLET</title>
+    <meta name="description" content="Create, fund, and track personal savings goals in MY WALLET." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/dark-theme.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <div class="main-wrapper">
+        <main class="page-content" id="savings-page">
+          <div class="page-title-row">
+            <div>
+              <div class="page-breadcrumb">MY WALLET · Planning</div>
+              <h1 class="page-heading">Savings Goals</h1>
+            </div>
+          </div>
+
+          <section class="page-banner" aria-label="Savings goals banner">
+            <div class="page-banner-media">
+              <img
+                src="assets/images/banner-savings-lifestyle.jpg"
+                alt="Espresso, leather travel journal, sleek laptop, and timepiece representing future savings milestones"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+              />
+            </div>
+            <div class="page-banner-scrim" aria-hidden="true"></div>
+            <div class="page-banner-content">
+              <span class="banner-kicker">Dedicated Milestones</span>
+              <h2 class="banner-title">Build reserves for what matters next</h2>
+              <p class="banner-subtitle">
+                Fund milestones like a New Laptop, Emergency Fund, Travel Fund, or Education Fund. Savings allocations stay independent of expense metrics.
+              </p>
+            </div>
+          </section>
+
+          <section class="kpi-grid kpi-grid--3">
+            <article class="kpi-card kpi-card--featured">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Saved Across Goals</span>
+                <span class="kpi-icon"><i data-lucide="piggy-bank"></i></span>
+              </div>
+              <div class="kpi-value text-gold" id="savings-total-saved">₹0</div>
+              <div class="kpi-meta">Dedicated goal reserves</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Combined Target</span>
+                <span class="kpi-icon"><i data-lucide="target"></i></span>
+              </div>
+              <div class="kpi-value" id="savings-total-target">₹0</div>
+              <div class="kpi-meta">Total milestone target</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Completed Goals</span>
+                <span class="kpi-icon"><i data-lucide="award"></i></span>
+              </div>
+              <div class="kpi-value text-income num" id="savings-completed-count">0 / 0</div>
+              <div class="kpi-meta">Milestones achieved</div>
+            </article>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Create or Edit Savings Goal</h2>
+                <p class="card-subtitle">Set a target amount and milestone date</p>
+              </div>
+            </div>
+            <form id="savings-goal-form" novalidate class="form-grid">
+              <input type="hidden" id="goal-edit-id" />
+              <div class="form-group">
+                <label for="goal-name" class="form-label">Goal Name <span class="required-mark">*</span></label>
+                <input type="text" id="goal-name" name="goalName" class="form-control" placeholder="e.g., New Laptop" required />
+                <div class="form-error" data-error-for="goalName"></div>
+              </div>
+              <div class="form-group">
+                <label for="goal-target" class="form-label">Target Amount <span class="required-mark">*</span></label>
+                <input type="number" step="0.01" min="0.01" id="goal-target" name="goalTarget" class="form-control" placeholder="100000" required />
+                <div class="form-error" data-error-for="goalTarget"></div>
+              </div>
+              <div class="form-group">
+                <label for="goal-saved" class="form-label">Initial Saved Amount</label>
+                <input type="number" step="0.01" min="0" id="goal-saved" name="goalSaved" class="form-control" placeholder="0" />
+                <div class="form-error" data-error-for="goalSaved"></div>
+              </div>
+              <div class="form-group">
+                <label for="goal-date" class="form-label">Target Date <span class="required-mark">*</span></label>
+                <input type="date" id="goal-date" name="goalDate" class="form-control" required />
+                <div class="form-error" data-error-for="goalDate"></div>
+              </div>
+              <div class="form-group form-group--full">
+                <label for="goal-notes" class="form-label">Notes</label>
+                <input type="text" id="goal-notes" name="goalNotes" class="form-control" placeholder="Purpose or milestone details" />
+              </div>
+              <div class="form-actions form-group--full">
+                <button type="button" class="btn btn-secondary" id="goal-cancel-edit" style="display:none">Cancel</button>
+                <button type="submit" class="btn btn-gold" id="goal-submit-btn">Create Goal</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card-grid-2" id="savings-goals-grid"></section>
+        </main>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="fund-goal-modal" role="dialog" aria-modal="true" aria-labelledby="fund-goal-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h3 class="modal-title" id="fund-goal-title">Allocate Funds</h3>
+          <button type="button" class="action-icon-btn" id="fund-modal-close" aria-label="Close modal">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <form id="fund-goal-form" novalidate>
+          <input type="hidden" id="fund-goal-id" />
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:14px">
+            <p class="text-secondary" style="font-size:0.875rem">
+              Allocating funds to a savings goal updates your goal progress without counting as an expense.
+            </p>
+            <div class="form-group">
+              <label for="fund-amount" class="form-label">Amount to Add <span class="required-mark">*</span></label>
+              <input type="number" step="0.01" min="0.01" id="fund-amount" name="fundAmount" class="form-control" placeholder="5000" required />
+              <div class="form-error" data-error-for="fundAmount"></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="fund-modal-cancel">Cancel</button>
+            <button type="submit" class="btn btn-gold">Add to Goal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/calculations.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/savings.js"></script>
+  </body>
+</html>

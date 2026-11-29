@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Income — MY WALLET</title>
+    <meta name="description" content="Record and manage salary, business, freelancing, and gift income in MY WALLET." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/dark-theme.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <div class="main-wrapper">
+        <main class="page-content" id="income-page">
+          <div class="page-title-row">
+            <div>
+              <div class="page-breadcrumb">MY WALLET · Cash Flow</div>
+              <h1 class="page-heading">Income Ledger</h1>
+            </div>
+            <div class="page-actions">
+              <a href="transactions.html" class="btn btn-secondary">View All Transactions</a>
+            </div>
+          </div>
+
+          <section class="page-banner" aria-label="Income management banner">
+            <div class="page-banner-media">
+              <img
+                src="assets/images/banner-income-growth.jpg"
+                alt="Executive workspace at golden hour representing salary and business earnings"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+              />
+            </div>
+            <div class="page-banner-scrim" aria-hidden="true"></div>
+            <div class="page-banner-content">
+              <span class="banner-kicker">Earnings &amp; Inflows</span>
+              <h2 class="banner-title">Grow and document every income stream</h2>
+              <p class="banner-subtitle">
+                Log monthly salaries, business revenue, freelance retainers, or gifts directly into your live available balance.
+              </p>
+            </div>
+          </section>
+
+          <section class="kpi-grid kpi-grid--3">
+            <article class="kpi-card kpi-card--featured">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Recorded Income</span>
+                <span class="kpi-icon"><i data-lucide="trending-up"></i></span>
+              </div>
+              <div class="kpi-value text-income" id="income-total-metric">₹0</div>
+              <div class="kpi-meta">All-time credited inflows</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">This Month's Income</span>
+                <span class="kpi-icon"><i data-lucide="calendar"></i></span>
+              </div>
+              <div class="kpi-value" id="income-month-metric">₹0</div>
+              <div class="kpi-meta">Current calendar month</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Income Entries</span>
+                <span class="kpi-icon"><i data-lucide="layers"></i></span>
+              </div>
+              <div class="kpi-value num" id="income-count-metric">0</div>
+              <div class="kpi-meta">Verified deposits</div>
+            </article>
+          </section>
+
+          <section class="grid-split">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" id="income-form-title">Add Income</h2>
+                  <p class="card-subtitle">Credits directly to your available balance</p>
+                </div>
+              </div>
+              <form id="add-income-form" novalidate style="display:flex;flex-direction:column;gap:14px">
+                <input type="hidden" id="income-edit-id" value="" />
+                <div class="form-group">
+                  <label for="income-amount" class="form-label">Amount <span class="required-mark">*</span></label>
+                  <input type="number" step="0.01" min="0.01" id="income-amount" name="amount" class="form-control" placeholder="0.00" required />
+                  <div class="form-error" data-error-for="amount"></div>
+                </div>
+                <div class="form-group">
+                  <label for="income-source" class="form-label">Income Source <span class="required-mark">*</span></label>
+                  <input type="text" id="income-source" name="source" class="form-control" placeholder="e.g., TechNova Solutions or Client Retainer" required />
+                  <div class="form-error" data-error-for="source"></div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="income-category" class="form-label">Category <span class="required-mark">*</span></label>
+                    <select id="income-category" name="category" class="form-control" required>
+                      <option value="Salary">Salary</option>
+                      <option value="Business">Business</option>
+                      <option value="Freelancing">Freelancing</option>
+                      <option value="Gift">Gift</option>
+                      <option value="Other">Other</option>
+                    </select>
+                    <div class="form-error" data-error-for="category"></div>
+                  </div>
+                  <div class="form-group">
+                    <label for="income-date" class="form-label">Date <span class="required-mark">*</span></label>
+                    <input type="date" id="income-date" name="date" class="form-control" required />
+                    <div class="form-error" data-error-for="date"></div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="income-method" class="form-label">Payment Method</label>
+                  <select id="income-method" name="paymentMethod" class="form-control">
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Cheque">Cheque</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="income-description" class="form-label">Description</label>
+                  <textarea id="income-description" name="description" class="form-control" placeholder="Optional notes about this income"></textarea>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-gold" style="flex:1">
+                    <i data-lucide="check"></i>
+                    <span id="income-submit-label">Save Income</span>
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="income-cancel-edit" style="display:none">Cancel</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recorded Income History</h2>
+                  <p class="card-subtitle">Sorted from most recent deposit</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Source</th>
+                      <th>Category</th>
+                      <th>Method</th>
+                      <th>Date</th>
+                      <th class="amount-col">Amount</th>
+                      <th class="amount-col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="income-list-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/calculations.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/income.js"></script>
+  </body>
+</html>

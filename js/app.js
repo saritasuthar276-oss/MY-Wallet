@@ -1,0 +1,877 @@
+/* ==========================================================================
+   MY WALLET — Global App Shell, Navigation, Theme, Toasts, Modals & Helpers
+   ========================================================================== */
+
+(function (global, $) {
+  'use strict';
+
+  const NAV_GROUPS = [
+    {
+      label: 'Overview',
+      items: [
+        { href: 'dashboard.html', label: 'Dashboard', icon: 'layout-dashboard' },
+        { href: 'daily-activity.html', label: 'Daily Activity', icon: 'calendar-clock' },
+        { href: 'transactions.html', label: 'Transactions', icon: 'arrow-left-right' },
+      ],
+    },
+    {
+      label: 'Cash Flow',
+      items: [
+        { href: 'add-income.html', label: 'Income', icon: 'trending-up' },
+        { href: 'add-expense.html', label: 'Expenses', icon: 'trending-down' },
+      ],
+    },
+    {
+      label: 'Udhaar Ledger',
+      items: [
+        { href: 'udhaar-given.html', label: 'Udhaar Given', icon: 'hand-coins' },
+        { href: 'udhaar-taken.html', label: 'Udhaar Taken', icon: 'landmark' },
+        { href: 'udhaar-manager.html', label: 'Udhaar Manager', icon: 'scale' },
+      ],
+    },
+    {
+      label: 'Planning & Insights',
+      items: [
+        { href: 'budget.html', label: 'Budget Planner', icon: 'pie-chart' },
+        { href: 'analytics.html', label: 'Analytics', icon: 'bar-chart-3' },
+        { href: 'savings.html', label: 'Savings Goals', icon: 'target' },
+        { href: 'money-diary.html', label: 'Money Diary', icon: 'book-open' },
+      ],
+    },
+    {
+      label: 'Preferences',
+      items: [
+        { href: 'settings.html', label: 'Settings', icon: 'settings' },
+      ],
+    },
+  ];
+
+  function getCurrentPageName() {
+    const path = window.location.pathname.split('/').pop() || 'index.html';
+    return path === '' ? 'index.html' : path;
+  }
+
+  function applyTheme(theme) {
+    const active = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', active);
+    const themeBtns = document.querySelectorAll('[data-theme-toggle]');
+    themeBtns.forEach((btn) => {
+      btn.setAttribute('aria-label', active === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      const iconName = active === 'dark' ? 'sun' : 'moon';
+      btn.innerHTML = `<i data-lucide="${iconName}"></i>`;
+    });
+    refreshIcons();
+  }
+
+  function refreshIcons() {
+    if (global.lucide && typeof global.lucide.createIcons === 'function') {
+      global.lucide.createIcons();
+    }
+  }
+
+  function getInitials(name) {
+    const parts = String(name || 'MW').trim().split(/\s+/);
+    return parts.slice(0, 2).map((p) => p[0] ? p[0].toUpperCase() : '').join('') || 'MW';
+  }
+
+  function formatDisplayDate(dateStr) {
+    if (!dateStr) return '—';
+    const d = new Date(dateStr + 'T00:00:00');
+    if (Number.isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function buildNotifications(data) {
+    const summary = global.WalletCalc.calculateFinancialSummary(data);
+    const today = global.WalletStorage.getTodayISO();
+    const notifications = [];
+
+    // Check budgets near or over limit
+    const budgets = global.WalletCalc.calculateBudgetProgress(
+      data.budgets,
+      data.expenses,
+      today.slice(0, 7)
+    );
+    budgets.forEach((b) => {
+      if (b.status === 'Exceeded') {
+        notifications.push({
+          title: `${b.category} budget exceeded`,
+          meta: `${b.pct}% used for ${b.month}`,
+        });
+      } else if (b.status === 'Near Limit') {
+        notifications.push({
+          title: `${b.category} budget at ${b.pct}%`,
+          meta: `Approaching monthly limit`,
+        });
+      }
+    });
+
+    // Check pending Udhaar due dates
+    (data.udhaarGiven || []).forEach((u) => {
+      const stats = global.WalletCalc.calculateUdhaarRecordStats(u, data.repayments);
+      if (stats.remaining > 0 && u.dueDate && u.dueDate <= today) {
+        notifications.push({
+          title: `Receivable due from ${u.personName}`,
+          meta: `${global.WalletCalc.formatCurrency(stats.remaining, data.user.currencySymbol)} pending`,
+        });
+      }
+    });
+
+    (data.udhaarTaken || []).forEach((u) => {
+      const stats = global.WalletCalc.calculateUdhaarRecordStats(u, data.repayments);
+      if (stats.remaining > 0) {
+        notifications.push({
+          title: `Payable to ${u.personName}`,
+          meta: `${global.WalletCalc.formatCurrency(stats.remaining, data.user.currencySymbol)} remaining`,
+        });
+      }
+    });
+
+    if (notifications.length === 0) {
+      notifications.push({
+        title: 'All accounts balanced',
+        meta: `Available balance ${global.WalletCalc.formatCurrency(summary.availableBalance, data.user.currencySymbol)}`,
+      });
+    }
+    return notifications;
+  }
+
+  function renderAppShell() {
+    const shell = document.getElementById('app-shell');
+    if (!shell) return;
+
+    const currentPage = getCurrentPageName();
+    const data = global.WalletStorage.loadData();
+    const summary = global.WalletCalc.calculateFinancialSummary(data);
+    const symbol = data.user.currencySymbol || '₹';
+    const notifications = buildNotifications(data);
+    const todayFormatted = new Date().toLocaleDateString('en-IN', {
+      weekday: 'short',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+
+    const navHtml = NAV_GROUPS.map((group) => {
+      const itemsHtml = group.items
+        .map((item) => {
+          const isActive = currentPage === item.href ? 'is-active' : '';
+          return `
+            <li>
+              <a href="${item.href}" class="nav-link ${isActive}">
+                <i data-lucide="${item.icon}"></i>
+                <span>${item.label}</span>
+              </a>
+            </li>
+          `;
+        })
+        .join('');
+      return `
+        <div class="nav-group">
+          <div class="nav-section-label">${group.label}</div>
+          <ul class="nav-list">${itemsHtml}</ul>
+        </div>
+      `;
+    }).join('');
+
+    const sidebarHtml = `
+      <aside class="sidebar" id="app-sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-brand">
+          <a href="dashboard.html" class="brand-lockup">
+            <span class="brand-mark">MW</span>
+            <span class="brand-wordmark">MY WALLET</span>
+          </a>
+          <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <nav class="sidebar-nav">
+          ${navHtml}
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-balance-mini">
+            <div class="sidebar-balance-label">Available Balance</div>
+            <div class="sidebar-balance-value" data-live-balance>${global.WalletCalc.formatCurrency(0, symbol)}</div>
+          </div>
+        </div>
+      </aside>
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    `;
+
+    const notifHtml = notifications
+      .map(
+        (n) => `
+      <div class="notification-item">
+        <div class="notification-item-title">${escapeHtml(n.title)}</div>
+        <div class="notification-item-meta">${escapeHtml(n.meta)}</div>
+      </div>
+    `
+      )
+      .join('');
+
+    const topbarHtml = `
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn" id="sidebar-toggle-btn" aria-label="Toggle sidebar navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <form class="topbar-search" id="global-search-form" role="search">
+            <i data-lucide="search" class="topbar-search-icon"></i>
+            <input type="search" id="global-search-input" placeholder="Search transactions, people, notes..." aria-label="Search transactions" />
+          </form>
+        </div>
+        <div class="topbar-right">
+          <span class="topbar-date">${todayFormatted}</span>
+          <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme">
+            <i data-lucide="sun"></i>
+          </button>
+          <div class="dropdown-anchor">
+            <button type="button" class="icon-btn notification-btn" id="notif-trigger" aria-label="View notifications" aria-expanded="false">
+              <i data-lucide="bell"></i>
+              <span class="notification-count">${notifications.length}</span>
+            </button>
+            <div class="dropdown-panel" id="notif-panel" role="region" aria-label="Notifications">
+              <div class="dropdown-header">
+                <span class="dropdown-header-title">Financial Alerts</span>
+                <span class="text-muted" style="font-size:0.75rem">${notifications.length} active</span>
+              </div>
+              <div class="dropdown-list">${notifHtml}</div>
+            </div>
+          </div>
+          <div class="dropdown-anchor">
+            <button type="button" class="profile-trigger" id="profile-trigger" aria-label="User profile menu" aria-expanded="false">
+              <span class="profile-avatar" data-user-initials>${getInitials(data.user.name)}</span>
+              <span class="profile-name" data-user-name>${escapeHtml(data.user.name)}</span>
+              <i data-lucide="chevron-down" style="width:14px;height:14px;color:var(--text-muted)"></i>
+            </button>
+            <div class="dropdown-panel" id="profile-panel" role="menu">
+              <div class="dropdown-header">
+                <div>
+                  <div class="dropdown-header-title" data-user-name>${escapeHtml(data.user.name)}</div>
+                  <div class="text-muted" style="font-size:0.75rem" data-user-email>${escapeHtml(data.user.email)}</div>
+                </div>
+              </div>
+              <a href="settings.html" class="dropdown-item" role="menuitem">
+                <i data-lucide="settings" style="width:16px;height:16px"></i>
+                <span>Account Settings</span>
+              </a>
+              <a href="transactions.html" class="dropdown-item" role="menuitem">
+                <i data-lucide="file-spreadsheet" style="width:16px;height:16px"></i>
+                <span>All Transactions</span>
+              </a>
+              <button type="button" class="dropdown-item dropdown-item-danger" id="logout-btn" role="menuitem">
+                <i data-lucide="log-out" style="width:16px;height:16px"></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+    `;
+
+    const existingMain = shell.querySelector('.main-wrapper');
+    if (existingMain) {
+      shell.insertAdjacentHTML('afterbegin', sidebarHtml);
+      existingMain.insertAdjacentHTML('afterbegin', topbarHtml);
+      existingMain.insertAdjacentHTML(
+        'beforeend',
+        `
+        <footer class="app-footer">
+          <span>MY WALLET · Your Money. Your Control.</span>
+          <span>Local Browser Ledger · Data saved in this browser</span>
+        </footer>
+        `
+      );
+    }
+
+    bindShellInteractions();
+    applyTheme(data.user.theme || 'dark');
+    refreshIcons();
+    animateCurrency('[data-live-balance]', summary.availableBalance, symbol, 650);
+  }
+
+  function bindShellInteractions() {
+    const $body = $('body');
+
+    $('#sidebar-toggle-btn').on('click', function () {
+      if (window.innerWidth <= 1024) {
+        $body.toggleClass('sidebar-mobile-open');
+        $('#sidebar-backdrop').toggleClass('is-open');
+      } else {
+        $body.toggleClass('sidebar-collapsed');
+      }
+    });
+
+    $('#sidebar-close-btn, #sidebar-backdrop').on('click', function () {
+      $body.removeClass('sidebar-mobile-open');
+      $('#sidebar-backdrop').removeClass('is-open');
+    });
+
+    $(document).on('click', '[data-theme-toggle]', function () {
+      const data = global.WalletStorage.loadData();
+      const next = data.user.theme === 'light' ? 'dark' : 'light';
+      data.user.theme = next;
+      global.WalletStorage.saveData(data);
+      applyTheme(next);
+      document.dispatchEvent(new CustomEvent('wallet:themeChanged', { detail: { theme: next } }));
+      showToast(`Switched to ${next} theme`, 'Display preference updated.', 'info');
+    });
+
+    $('#notif-trigger').on('click', function (e) {
+      e.stopPropagation();
+      const $panel = $('#notif-panel');
+      const willOpen = !$panel.hasClass('is-open');
+      $('.dropdown-panel').removeClass('is-open');
+      $('#profile-trigger').attr('aria-expanded', 'false');
+      $panel.toggleClass('is-open', willOpen);
+      $(this).attr('aria-expanded', String(willOpen));
+    });
+
+    $('#profile-trigger').on('click', function (e) {
+      e.stopPropagation();
+      const $panel = $('#profile-panel');
+      const willOpen = !$panel.hasClass('is-open');
+      $('.dropdown-panel').removeClass('is-open');
+      $('#notif-trigger').attr('aria-expanded', 'false');
+      $panel.toggleClass('is-open', willOpen);
+      $(this).attr('aria-expanded', String(willOpen));
+    });
+
+    $(document).on('click', function (e) {
+      if (!$(e.target).closest('.dropdown-anchor').length) {
+        $('.dropdown-panel').removeClass('is-open');
+        $('#notif-trigger, #profile-trigger').attr('aria-expanded', 'false');
+      }
+    });
+
+    $('#global-search-form').on('submit', function (e) {
+      e.preventDefault();
+      const q = ($('#global-search-input').val() || '').trim();
+      if (q) {
+        window.location.href = `transactions.html?q=${encodeURIComponent(q)}`;
+      }
+    });
+
+    $('#logout-btn').on('click', function () {
+      const data = global.WalletStorage.loadData();
+      data.user.isAuthenticated = false;
+      global.WalletStorage.saveData(data);
+      window.location.href = 'login.html';
+    });
+  }
+
+  function animateValue(selectorOrEl, targetValue, options = {}) {
+    const $els = $(selectorOrEl);
+    if (!$els.length) return;
+
+    const duration = Number(options.duration) > 0 ? Number(options.duration) : 550;
+    const symbol = options.symbol || '₹';
+    const formatter =
+      typeof options.formatter === 'function'
+        ? options.formatter
+        : (val) => global.WalletCalc.formatCurrency(val, symbol);
+    const toVal = Number.isFinite(Number(targetValue)) ? Number(targetValue) : 0;
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    $els.each(function () {
+      const $el = $(this);
+      const prevRaf = $el.data('countRaf');
+      if (prevRaf) {
+        cancelAnimationFrame(prevRaf);
+        $el.removeData('countRaf');
+      }
+
+      const hasPrev = $el.data('countValue') !== undefined;
+      const fromVal = hasPrev
+        ? Number($el.data('countValue'))
+        : options.startFrom !== undefined
+        ? Number(options.startFrom)
+        : 0;
+      const lastSymbol = $el.data('countSymbol');
+
+      if (prefersReducedMotion || (hasPrev && fromVal === toVal && lastSymbol === symbol) || (!hasPrev && toVal === 0)) {
+        $el.text(formatter(toVal));
+        $el.data('countValue', toVal);
+        $el.data('countSymbol', symbol);
+        $el.removeClass('is-counting');
+        return;
+      }
+
+      const startTime = performance.now();
+      const useIntegers = Number.isInteger(fromVal) && Number.isInteger(toVal);
+      if (hasPrev && fromVal !== toVal) {
+        $el.addClass('is-counting');
+      }
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const raw = fromVal + (toVal - fromVal) * eased;
+        const current = useIntegers ? Math.round(raw) : Math.round(raw * 100) / 100;
+
+        $el.text(formatter(progress >= 1 ? toVal : current));
+
+        if (progress < 1) {
+          const rafId = requestAnimationFrame(step);
+          $el.data('countRaf', rafId);
+        } else {
+          $el.data('countValue', toVal);
+          $el.data('countSymbol', symbol);
+          $el.removeData('countRaf');
+          $el.removeClass('is-counting');
+        }
+      }
+
+      const rafId = requestAnimationFrame(step);
+      $el.data('countRaf', rafId);
+    });
+  }
+
+  function animateCurrency(selectorOrEl, targetValue, symbol = '₹', duration = 550) {
+    animateValue(selectorOrEl, targetValue, { symbol, duration });
+  }
+
+  function updateSidebarBalance() {
+    const data = global.WalletStorage.loadData();
+    const summary = global.WalletCalc.calculateFinancialSummary(data);
+    const symbol = data.user.currencySymbol || '₹';
+    animateCurrency('[data-live-balance]', summary.availableBalance, symbol, 550);
+    $('[data-user-name]').text(data.user.name);
+    $('[data-user-email]').text(data.user.email);
+    $('[data-user-initials]').text(getInitials(data.user.name));
+  }
+
+  function ensureToastContainer() {
+    let container = document.getElementById('toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'toast-container';
+      container.className = 'toast-container';
+      container.setAttribute('aria-live', 'polite');
+      document.body.appendChild(container);
+    }
+    return container;
+  }
+
+  function showToast(title, message = '', type = 'success') {
+    const container = ensureToastContainer();
+    const iconMap = {
+      success: 'check-circle-2',
+      error: 'alert-circle',
+      warning: 'alert-triangle',
+      info: 'info',
+    };
+    const toast = document.createElement('div');
+    toast.className = `toast toast--${type}`;
+    toast.innerHTML = `
+      <i data-lucide="${iconMap[type] || 'info'}" class="toast-icon"></i>
+      <div class="toast-body">
+        <div class="toast-title">${escapeHtml(title)}</div>
+        ${message ? `<div class="toast-message">${escapeHtml(message)}</div>` : ''}
+      </div>
+    `;
+    container.appendChild(toast);
+    refreshIcons();
+    requestAnimationFrame(() => toast.classList.add('is-visible'));
+    setTimeout(() => {
+      toast.classList.remove('is-visible');
+      setTimeout(() => toast.remove(), 260);
+    }, 3400);
+  }
+
+  function showConfirmModal({ title, message, confirmLabel = 'Confirm', danger = false, onConfirm }) {
+    let backdrop = document.getElementById('global-confirm-modal');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'global-confirm-modal';
+      backdrop.className = 'modal-backdrop';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.innerHTML = `
+        <div class="modal-dialog">
+          <div class="modal-header">
+            <h3 class="modal-title" id="confirm-modal-title"></h3>
+            <button type="button" class="action-icon-btn" id="confirm-modal-close" aria-label="Close modal">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <p id="confirm-modal-message" style="color:var(--text-secondary)"></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="confirm-modal-cancel">Cancel</button>
+            <button type="button" class="btn" id="confirm-modal-ok"></button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+    }
+
+    const $backdrop = $(backdrop);
+    $('#confirm-modal-title').text(title);
+    $('#confirm-modal-message').text(message);
+    const $ok = $('#confirm-modal-ok');
+    $ok.text(confirmLabel);
+    $ok.removeClass('btn-gold btn-danger').addClass(danger ? 'btn-danger' : 'btn-gold');
+
+    const close = () => $backdrop.removeClass('is-open');
+
+    $('#confirm-modal-close, #confirm-modal-cancel').off('click').on('click', close);
+    $ok.off('click').on('click', function () {
+      close();
+      if (typeof onConfirm === 'function') onConfirm();
+    });
+
+    $backdrop.addClass('is-open');
+    refreshIcons();
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function exportTransactionsToCSV(data) {
+    const rows = [
+      ['Type', 'Date', 'Category / Party', 'Source / Notes', 'Payment Method', 'Amount'],
+    ];
+
+    (data.incomes || []).forEach((i) => {
+      rows.push(['Income', i.date, i.category, i.source || i.description || '', i.paymentMethod || '', i.amount]);
+    });
+    (data.expenses || []).forEach((e) => {
+      rows.push(['Expense', e.date, e.category, e.description || '', e.paymentMethod || '', -Math.abs(Number(e.amount))]);
+    });
+    (data.udhaarGiven || []).forEach((u) => {
+      rows.push(['Udhaar Given', u.date, u.personName, u.notes || '', 'Ledger', -Math.abs(Number(u.amount))]);
+    });
+    (data.udhaarTaken || []).forEach((u) => {
+      rows.push(['Udhaar Taken', u.date, u.personName, u.notes || '', 'Ledger', Number(u.amount)]);
+    });
+    (data.repayments || []).forEach((r) => {
+      const amt = r.direction === 'received' ? Number(r.amount) : -Math.abs(Number(r.amount));
+      const label = r.direction === 'received' ? 'Repayment Received' : 'Repayment Made';
+      rows.push([label, r.date, r.personName, r.notes || '', 'Ledger', amt]);
+    });
+
+    const csv = rows
+      .map((cols) => cols.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `my-wallet-transactions-${global.WalletStorage.getTodayISO()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function initLoginPage() {
+    if (!document.getElementById('login-page')) return;
+
+    const $loginForm = $('#login-form');
+    const $signupForm = $('#signup-form');
+    const $email = $('#login-email');
+    const $password = $('#login-password');
+    const $remember = $('#login-remember');
+
+    const savedEmail = localStorage.getItem('my_wallet_remember_email');
+    if (savedEmail) {
+      $email.val(savedEmail);
+      $remember.prop('checked', true);
+    }
+
+    function setAuthMode(mode) {
+      const isSignup = mode === 'signup';
+      $('.auth-tab-btn').each(function () {
+        const active = $(this).data('auth-mode') === mode;
+        $(this).toggleClass('is-active', active).attr('aria-selected', String(active));
+      });
+
+      if (isSignup) {
+        $loginForm.attr('hidden', true);
+        $signupForm.removeAttr('hidden');
+        $('#auth-kicker').text('New Member');
+        $('#auth-title').text('Create your wallet account');
+        $('#auth-subtitle').text('Start a fresh personal ledger with your own opening balance and currency.');
+        document.title = 'Sign Up — MY WALLET';
+        const typedLoginEmail = ($email.val() || '').trim();
+        if (typedLoginEmail && !$('#signup-email').val()) {
+          $('#signup-email').val(typedLoginEmail);
+        }
+      } else {
+        $signupForm.attr('hidden', true);
+        $loginForm.removeAttr('hidden');
+        $('#auth-kicker').text('Member Access');
+        $('#auth-title').text('Sign in to your ledger');
+        $('#auth-subtitle').text('Enter your credentials to continue, or explore immediately with the seeded demo account.');
+        document.title = 'Sign In — MY WALLET';
+      }
+
+      global.WalletValidation.showFieldErrors($loginForm[0], {});
+      global.WalletValidation.showFieldErrors($signupForm[0], {});
+      refreshIcons();
+    }
+
+    $('[data-auth-mode]').on('click', function () {
+      setAuthMode($(this).data('auth-mode'));
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'signup' || window.location.hash === '#signup') {
+      setAuthMode('signup');
+    }
+
+    $('[data-toggle-password]').on('click', function () {
+      const targetSelector = $(this).data('toggle-password');
+      const $target = $(targetSelector);
+      if (!$target.length) return;
+      const isPwd = $target.attr('type') === 'password';
+      $target.attr('type', isPwd ? 'text' : 'password');
+      $(this)
+        .attr('aria-label', isPwd ? 'Hide password' : 'Show password')
+        .attr('aria-pressed', String(isPwd));
+      $(this).html(`<i data-lucide="${isPwd ? 'eye-off' : 'eye'}"></i>`);
+      refreshIcons();
+    });
+
+    $('#demo-login-btn').on('click', function () {
+      const demo = global.WalletStorage.activateDemoSession();
+      $email.val(demo.user.email || 'aarav.mehta@mywallet.in');
+      $password.val('LuxuryVault2027');
+      showToast('Demo session unlocked', 'Redirecting to your MY WALLET dashboard...', 'success');
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 450);
+    });
+
+    $loginForm.on('submit', function (e) {
+      e.preventDefault();
+      const email = ($email.val() || '').trim();
+      const password = $password.val() || '';
+      const errors = {};
+
+      if (!global.WalletValidation.isValidEmail(email)) {
+        errors.email = 'Enter a valid email address.';
+      }
+      if (password.length < 6) {
+        errors.password = 'Password must be at least 6 characters.';
+      }
+      global.WalletValidation.showFieldErrors(this, errors);
+      if (Object.keys(errors).length) return;
+
+      const result = global.WalletStorage.authenticateAccount(email, password);
+      if (!result.ok) {
+        global.WalletValidation.showFieldErrors(this, {
+          [result.field || 'email']: result.message,
+        });
+        return;
+      }
+
+      if ($remember.is(':checked')) {
+        localStorage.setItem('my_wallet_remember_email', email);
+      } else {
+        localStorage.removeItem('my_wallet_remember_email');
+      }
+
+      showToast('Welcome back', `Signed in as ${result.data.user.name}.`, 'success');
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 400);
+    });
+
+    $signupForm.on('submit', function (e) {
+      e.preventDefault();
+      const name = ($('#signup-name').val() || '').trim();
+      const email = ($('#signup-email').val() || '').trim();
+      const currency = $('#signup-currency').val() || 'INR';
+      const rawOpening = ($('#signup-opening-balance').val() || '').trim();
+      const openingBalance = rawOpening === '' ? '0' : rawOpening;
+      const password = $('#signup-password').val() || '';
+      const confirmPassword = $('#signup-confirm-password').val() || '';
+      const errors = {};
+
+      if (name.length < 2) {
+        errors.name = 'Enter your full name (at least 2 characters).';
+      }
+      if (!global.WalletValidation.isValidEmail(email)) {
+        errors.email = 'Enter a valid email address.';
+      }
+      if (!global.WalletValidation.isNonNegativeAmount(openingBalance)) {
+        errors.openingBalance = 'Opening balance must be 0 or greater.';
+      }
+      if (password.length < 6) {
+        errors.password = 'Password must be at least 6 characters.';
+      }
+      if (confirmPassword !== password) {
+        errors.confirmPassword = 'Passwords do not match.';
+      }
+
+      global.WalletValidation.showFieldErrors(this, errors);
+      if (Object.keys(errors).length) return;
+
+      const result = global.WalletStorage.registerAccount({
+        name,
+        email,
+        password,
+        currency,
+        openingBalance: Number(openingBalance),
+      });
+
+      if (!result.ok) {
+        global.WalletValidation.showFieldErrors(this, {
+          [result.field || 'email']: result.message,
+        });
+        return;
+      }
+
+      localStorage.setItem('my_wallet_remember_email', email);
+      showToast('Account created', `Welcome to MY WALLET, ${name}!`, 'success');
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 450);
+    });
+  }
+
+  function initSettingsPage() {
+    if (!document.getElementById('settings-page')) return;
+
+    function populateSettingsForm() {
+      const data = global.WalletStorage.loadData();
+      $('#settings-name').val(data.user.name || '');
+      $('#settings-email').val(data.user.email || '');
+      $('#settings-currency').val(data.user.currency || 'INR');
+      $('#settings-opening-balance').val(data.user.openingBalance ?? 0);
+      $('#settings-theme').val(data.user.theme || 'dark');
+    }
+
+    populateSettingsForm();
+
+    $('#settings-profile-form').on('submit', function (e) {
+      e.preventDefault();
+      const name = $('#settings-name').val().trim();
+      const email = $('#settings-email').val().trim();
+      const currency = $('#settings-currency').val();
+      const openingBalance = $('#settings-opening-balance').val();
+      const theme = $('#settings-theme').val();
+
+      const errors = {};
+      if (!name) errors.name = 'Enter your full name.';
+      if (!global.WalletValidation.isValidEmail(email)) errors.email = 'Enter a valid email address.';
+      if (!global.WalletValidation.isNonNegativeAmount(openingBalance)) {
+        errors.openingBalance = 'Opening balance must be 0 or greater.';
+      }
+      global.WalletValidation.showFieldErrors(this, errors);
+      if (Object.keys(errors).length) return;
+
+      const data = global.WalletStorage.loadData();
+      data.user.name = name;
+      data.user.email = email;
+      data.user.currency = currency;
+      data.user.currencySymbol = global.WalletStorage.CURRENCY_SYMBOLS[currency] || '₹';
+      data.user.openingBalance = Number(openingBalance);
+      data.user.theme = theme;
+      global.WalletStorage.saveData(data);
+
+      applyTheme(theme);
+      updateSidebarBalance();
+      showToast('Settings saved', 'Profile, currency, and opening balance updated.', 'success');
+    });
+
+    $('#settings-export-csv').on('click', function () {
+      const data = global.WalletStorage.loadData();
+      exportTransactionsToCSV(data);
+      showToast('CSV exported', 'Downloaded complete transaction ledger.', 'success');
+    });
+
+    $('#settings-reset-demo').on('click', function () {
+      showConfirmModal({
+        title: 'Restore Demo Data',
+        message: 'Replace your current browser records with the default MY WALLET demo dataset?',
+        confirmLabel: 'Restore Demo Data',
+        danger: true,
+        onConfirm: function () {
+          const restored = global.WalletStorage.resetDemoData();
+          applyTheme(restored.user.theme || 'dark');
+          populateSettingsForm();
+          updateSidebarBalance();
+          showToast('Demo data restored', 'Sample financial records reloaded.', 'success');
+        },
+      });
+    });
+
+    $('#settings-clear-all').on('click', function () {
+      showConfirmModal({
+        title: 'Clear All Records',
+        message: 'Erase all transactions, Udhaar records, budgets, goals, and notes? This cannot be undone.',
+        confirmLabel: 'Clear Everything',
+        danger: true,
+        onConfirm: function () {
+          global.WalletStorage.clearAllData();
+          populateSettingsForm();
+          updateSidebarBalance();
+          showToast('Ledger cleared', 'All records removed from local storage.', 'warning');
+        },
+      });
+    });
+  }
+
+  function initLandingFaq() {
+    const $accordion = $('#faq-accordion');
+    if (!$accordion.length) return;
+
+    $accordion.on('click', '.faq-trigger', function () {
+      const $trigger = $(this);
+      const $item = $trigger.closest('.faq-item');
+      const $panel = $('#' + $trigger.attr('aria-controls'));
+      const willOpen = !$item.hasClass('is-open');
+
+      $accordion.find('.faq-item').not($item).each(function () {
+        const $other = $(this);
+        $other.removeClass('is-open');
+        $other.find('.faq-trigger').attr('aria-expanded', 'false');
+        $other.find('.faq-panel').attr('hidden', true);
+      });
+
+      $item.toggleClass('is-open', willOpen);
+      $trigger.attr('aria-expanded', String(willOpen));
+      if (willOpen) {
+        $panel.removeAttr('hidden');
+      } else {
+        $panel.attr('hidden', true);
+      }
+    });
+  }
+
+  $(function () {
+    const data = global.WalletStorage.loadData();
+    applyTheme(data.user.theme || 'dark');
+    renderAppShell();
+    initLandingFaq();
+    initLoginPage();
+    initSettingsPage();
+  });
+
+  global.WalletApp = {
+    applyTheme,
+    refreshIcons,
+    formatDisplayDate,
+    animateValue,
+    animateCurrency,
+    updateSidebarBalance,
+    showToast,
+    showConfirmModal,
+    escapeHtml,
+    exportTransactionsToCSV,
+  };
+})(window, jQuery);

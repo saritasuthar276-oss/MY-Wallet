@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — MY WALLET</title>
+    <meta name="description" content="MY WALLET financial overview dashboard with available balance, cash flow charts, Udhaar summary, budgets, and savings goals." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/dark-theme.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <div class="main-wrapper">
+        <main class="page-content" id="dashboard-page">
+          <div class="page-title-row">
+            <div>
+              <div class="page-breadcrumb">MY WALLET · Overview</div>
+              <h1 class="page-heading">Financial Dashboard</h1>
+            </div>
+            <div class="page-actions">
+              <a href="add-income.html" class="btn btn-secondary">
+                <i data-lucide="plus"></i>
+                <span>Add Income</span>
+              </a>
+              <a href="add-expense.html" class="btn btn-gold">
+                <i data-lucide="minus"></i>
+                <span>Add Expense</span>
+              </a>
+            </div>
+          </div>
+
+          <section class="page-banner" aria-label="Dashboard overview banner">
+            <div class="page-banner-media">
+              <img
+                src="assets/images/banner-dashboard-desk.jpg"
+                alt="Executive financial planning desk with leather portfolio, smartphone, and coins"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+              />
+            </div>
+            <div class="page-banner-scrim" aria-hidden="true"></div>
+            <div class="page-banner-content">
+              <span class="banner-kicker">Executive Wealth Summary</span>
+              <h2 class="banner-title">Your Money. Your Control.</h2>
+              <p class="banner-subtitle">
+                Real-time liquid balance, monthly cash flow velocity, outstanding Udhaar positions, and active budget discipline in one unified view.
+              </p>
+              <div class="banner-cta-row">
+                <a href="analytics.html" class="btn btn-gold btn-sm">View Deep Analytics</a>
+                <a href="udhaar-manager.html" class="btn btn-secondary btn-sm">Reconcile Udhaar</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="kpi-grid" aria-label="Key Financial Metrics">
+            <article class="kpi-card kpi-card--featured">
+              <div class="kpi-top">
+                <span class="kpi-label">Available Balance</span>
+                <span class="kpi-icon"><i data-lucide="wallet"></i></span>
+              </div>
+              <div class="kpi-value text-gold" id="kpi-available-balance">₹0</div>
+              <div class="kpi-meta" id="kpi-opening-meta">Opening ₹0</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Income</span>
+                <span class="kpi-icon"><i data-lucide="trending-up"></i></span>
+              </div>
+              <div class="kpi-value text-income" id="kpi-total-income">₹0</div>
+              <div class="kpi-meta" id="kpi-income-count">0 recorded entries</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Expenses</span>
+                <span class="kpi-icon"><i data-lucide="trending-down"></i></span>
+              </div>
+              <div class="kpi-value text-expense" id="kpi-total-expenses">₹0</div>
+              <div class="kpi-meta" id="kpi-expense-count">0 recorded entries</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Receivable</span>
+                <span class="kpi-icon"><i data-lucide="hand-coins"></i></span>
+              </div>
+              <div class="kpi-value text-champagne" id="kpi-total-receivable">₹0</div>
+              <div class="kpi-meta">Udhaar Given pending</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Payable</span>
+                <span class="kpi-icon"><i data-lucide="landmark"></i></span>
+              </div>
+              <div class="kpi-value text-warning" id="kpi-total-payable">₹0</div>
+              <div class="kpi-meta">Udhaar Taken pending</div>
+            </article>
+          </section>
+
+          <section class="grid-charts" aria-label="Financial Charts">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Monthly Income vs Expenses</h2>
+                  <p class="card-subtitle">6-month comparative cash flow trend</p>
+                </div>
+                <a href="analytics.html" class="btn btn-ghost btn-sm">Full Report</a>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="dashboard-monthly-chart" aria-label="Monthly income versus expenses chart"></canvas>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Expense Breakdown</h2>
+                  <p class="card-subtitle">Distribution across spending categories</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="dashboard-category-chart" aria-label="Expense categories doughnut chart"></canvas>
+              </div>
+            </article>
+          </section>
+
+          <section class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Transactions</h2>
+                  <p class="card-subtitle">Latest recorded income and expense entries</p>
+                </div>
+                <a href="transactions.html" class="btn btn-ghost btn-sm">View All</a>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Details</th>
+                      <th>Date</th>
+                      <th>Type</th>
+                      <th class="amount-col">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-recent-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Udhaar Summary</h2>
+                  <p class="card-subtitle">Active receivables &amp; payables awaiting settlement</p>
+                </div>
+                <a href="udhaar-manager.html" class="btn btn-ghost btn-sm">Manage</a>
+              </div>
+              <div style="display:flex;gap:24px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle)">
+                <div>
+                  <div class="kpi-meta">Receivable</div>
+                  <div class="num text-income" style="font-size:1.125rem;font-weight:700" id="udhaar-summary-receivable">₹0</div>
+                </div>
+                <div>
+                  <div class="kpi-meta">Payable</div>
+                  <div class="num text-expense" style="font-size:1.125rem;font-weight:700" id="udhaar-summary-payable">₹0</div>
+                </div>
+              </div>
+              <div class="progress-list" id="dashboard-udhaar-list"></div>
+            </article>
+          </section>
+
+          <section class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Savings Goal Progress</h2>
+                  <p class="card-subtitle">Dedicated reserves tracked separately from expenses</p>
+                </div>
+                <a href="savings.html" class="btn btn-ghost btn-sm">Manage Goals</a>
+              </div>
+              <div class="progress-list" id="dashboard-savings-list"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Monthly Budget Progress</h2>
+                  <p class="card-subtitle">Category utilization for the current month</p>
+                </div>
+                <a href="budget.html" class="btn btn-ghost btn-sm">Adjust Budgets</a>
+              </div>
+              <div class="progress-list" id="dashboard-budget-list"></div>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="js/calculations.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+  </body>
+</html>

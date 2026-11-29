@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Udhaar Given — MY WALLET</title>
+    <meta name="description" content="Track money lent to friends or associates with due dates and repayment status." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/dark-theme.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="app-shell">
+      <div class="main-wrapper">
+        <main class="page-content" id="udhaar-given-page">
+          <div class="page-title-row">
+            <div>
+              <div class="page-breadcrumb">MY WALLET · Udhaar Ledger</div>
+              <h1 class="page-heading">Udhaar Given (Receivables)</h1>
+            </div>
+            <div class="page-actions">
+              <a href="udhaar-manager.html" class="btn btn-gold">Open Udhaar Manager</a>
+            </div>
+          </div>
+
+          <section class="page-banner" aria-label="Udhaar Given banner">
+            <div class="page-banner-media">
+              <img
+                src="assets/images/banner-udhaar-given.jpg"
+                alt="Leather ledger book, fountain pen, and agreement on dark oak table"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+              />
+            </div>
+            <div class="page-banner-scrim" aria-hidden="true"></div>
+            <div class="page-banner-content">
+              <span class="banner-kicker">Lending &amp; Trust Accounting</span>
+              <h2 class="banner-title">Record money lent with full transparency</h2>
+              <p class="banner-subtitle">
+                Lending decreases available cash and increases receivables without inflating normal expense totals.
+              </p>
+            </div>
+          </section>
+
+          <section class="kpi-grid kpi-grid--3">
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Money Lent</span>
+                <span class="kpi-icon"><i data-lucide="hand-coins"></i></span>
+              </div>
+              <div class="kpi-value" id="ug-total-lent">₹0</div>
+              <div class="kpi-meta">Principal given across entries</div>
+            </article>
+            <article class="kpi-card kpi-card--featured">
+              <div class="kpi-top">
+                <span class="kpi-label">Pending Receivable</span>
+                <span class="kpi-icon"><i data-lucide="clock"></i></span>
+              </div>
+              <div class="kpi-value text-gold" id="ug-total-pending">₹0</div>
+              <div class="kpi-meta">Still to be collected</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Repaid Amount</span>
+                <span class="kpi-icon"><i data-lucide="check-circle-2"></i></span>
+              </div>
+              <div class="kpi-value text-income" id="ug-total-repaid">₹0</div>
+              <div class="kpi-meta">Repayments received so far</div>
+            </article>
+          </section>
+
+          <section class="grid-split">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Add Udhaar Given</h2>
+                  <p class="card-subtitle">Creates a receivable ledger entry</p>
+                </div>
+              </div>
+              <form id="udhaar-given-form" novalidate style="display:flex;flex-direction:column;gap:14px">
+                <div class="form-group">
+                  <label for="ug-person" class="form-label">Person Name <span class="required-mark">*</span></label>
+                  <input type="text" id="ug-person" name="personName" class="form-control" placeholder="Full name of borrower" required />
+                  <div class="form-error" data-error-for="personName"></div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="ug-phone" class="form-label">Phone Number</label>
+                    <input type="tel" id="ug-phone" name="phone" class="form-control" placeholder="+91 98201 00000" />
+                    <div class="form-error" data-error-for="phone"></div>
+                  </div>
+                  <div class="form-group">
+                    <label for="ug-amount" class="form-label">Amount Given <span class="required-mark">*</span></label>
+                    <input type="number" step="0.01" min="0.01" id="ug-amount" name="amount" class="form-control" placeholder="0.00" required />
+                    <div class="form-error" data-error-for="amount"></div>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="ug-date" class="form-label">Date Given <span class="required-mark">*</span></label>
+                    <input type="date" id="ug-date" name="date" class="form-control" required />
+                    <div class="form-error" data-error-for="date"></div>
+                  </div>
+                  <div class="form-group">
+                    <label for="ug-due-date" class="form-label">Due Date</label>
+                    <input type="date" id="ug-due-date" name="dueDate" class="form-control" />
+                    <div class="form-error" data-error-for="dueDate"></div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="ug-notes" class="form-label">Notes</label>
+                  <textarea id="ug-notes" name="notes" class="form-control" placeholder="Purpose or repayment terms"></textarea>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-gold" style="width:100%">
+                    <i data-lucide="plus"></i>
+                    <span>Record Udhaar Given</span>
+                  </button>
+                </div>
+              </form>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Lending Records</h2>
+                  <p class="card-subtitle">Track pending balances and repayment status</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Person</th>
+                      <th>Date</th>
+                      <th>Due Date</th>
+                      <th class="amount-col">Given</th>
+                      <th class="amount-col">Pending</th>
+                      <th>Status</th>
+                      <th class="amount-col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="udhaar-given-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/calculations.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/udhaar.js"></script>
+  </body>
+</html>

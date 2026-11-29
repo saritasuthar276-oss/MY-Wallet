@@ -1,0 +1,71 @@
+/* ==========================================================================
+   MY WALLET — Light & Dark Theme Token Synchronization
+   ========================================================================== */
+
+[data-theme="light"] {
+  --bg-main: #F6F5F1;
+  --bg-secondary: #ECEAE3;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #F2F0EA;
+  --bg-input: #FAF9F6;
+  --bg-hover: rgba(15, 15, 18, 0.04);
+
+  --gold-primary: #9C782B;
+  --gold-champagne: #7A5C1B;
+  --gold-light: #B8913D;
+  --gold-soft: rgba(156, 120, 43, 0.12);
+  --gold-border: rgba(156, 120, 43, 0.35);
+
+  --text-main: #131317;
+  --text-secondary: #4D4D57;
+  --text-muted: #70707A;
+  --text-on-gold: #FFFFFF;
+
+  --income-green: #14865A;
+  --income-soft: rgba(20, 134, 90, 0.1);
+  --expense-red: #C63644;
+  --expense-soft: rgba(198, 54, 68, 0.1);
+  --warning-orange: #B86F14;
+  --warning-soft: rgba(184, 111, 20, 0.12);
+
+  --border-subtle: rgba(15, 15, 20, 0.09);
+  --border-strong: rgba(15, 15, 20, 0.16);
+  --shadow-card: 0 8px 24px rgba(20, 18, 12, 0.06);
+  --shadow-elevated: 0 18px 40px rgba(20, 18, 12, 0.14);
+}
+
+[data-theme="light"] .topbar {
+  background: rgba(246, 245, 241, 0.9);
+}
+
+[data-theme="light"] .landing-header {
+  background: rgba(246, 245, 241, 0.92);
+}
+
+[data-theme="light"] .btn-gold {
+  background: linear-gradient(135deg, #B58F3E, #8C6A21);
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .btn-gold:hover {
+  background: linear-gradient(135deg, #C79F49, #9C782B);
+}
+
+[data-theme="light"] .kpi-card--featured {
+  background: linear-gradient(160deg, rgba(184, 145, 61, 0.1), #FFFFFF 60%);
+}
+
+[data-theme="light"] .nav-link.is-active {
+  background: linear-gradient(90deg, rgba(156, 120, 43, 0.14), rgba(156, 120, 43, 0.02));
+  color: #7A5C1B;
+}
+
+[data-theme="light"] .segmented-btn.is-active {
+  background: #FFFFFF;
+  color: #7A5C1B;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(15, 15, 20, 0.18);
+}
