@@ -506,7 +506,7 @@
       return {
         ok: false,
         field: 'email',
-        message: 'An account with this email already exists. Please sign in.',
+        message: 'An account with this email already exists. Please log in.',
       };
     }
 
@@ -533,8 +533,18 @@
     return { ok: true, data: freshData };
   }
 
+  function deriveNameFromEmail(email) {
+    const local = String(email || '').split('@')[0] || 'Member';
+    const cleaned = local
+      .replace(/[._-]+/g, ' ')
+      .trim()
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+    return cleaned || 'Member';
+  }
+
   function authenticateAccount(email, password) {
-    const emailKey = normalizeEmail(email);
+    const cleanEmail = String(email || '').trim();
+    const emailKey = normalizeEmail(cleanEmail);
     const accounts = loadAccounts();
 
     if (accounts[emailKey]) {
@@ -561,16 +571,39 @@
       return { ok: true, data: demo, isDemo: true };
     }
 
-    return {
-      ok: false,
-      field: 'email',
-      message: 'No account found with this email. Switch to Sign Up to create one.',
+    const existingActive = loadData();
+    const currentTheme = (existingActive.user && existingActive.user.theme) || 'dark';
+    const ledger =
+      existingActive && existingActive.user && normalizeEmail(existingActive.user.email) === emailKey
+        ? normalizeLedger(existingActive)
+        : createEmptyLedger({
+            name: deriveNameFromEmail(cleanEmail),
+            email: cleanEmail,
+            accountEmail: emailKey,
+            currency: 'INR',
+            currencySymbol: CURRENCY_SYMBOLS.INR,
+            openingBalance: 0,
+            theme: currentTheme,
+          });
+
+    ledger.user.email = cleanEmail;
+    ledger.user.accountEmail = emailKey;
+    ledger.user.isAuthenticated = true;
+
+    accounts[emailKey] = {
+      password,
+      createdAt: Date.now(),
+      data: ledger,
     };
+    saveAccounts(accounts);
+    saveData(ledger);
+    return { ok: true, data: ledger };
   }
 
   function activateDemoSession() {
     const demo = loadDemoData();
     demo.user.isAuthenticated = true;
+    localStorage.setItem(DEMO_KEY, JSON.stringify(demo));
     return saveData(demo);
   }
 

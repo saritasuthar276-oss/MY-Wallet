@@ -791,9 +791,9 @@
         $signupForm.attr('hidden', true);
         $loginForm.removeAttr('hidden');
         $('#auth-kicker').text('Member Access');
-        $('#auth-title').text('Sign in to your ledger');
+        $('#auth-title').text('Log in to your ledger');
         $('#auth-subtitle').text('Enter your credentials to continue, or explore immediately with the seeded demo account.');
-        document.title = 'Sign In — MY WALLET';
+        document.title = 'Log In — MY WALLET';
       }
 
       global.WalletValidation.showFieldErrors($loginForm[0], {});
@@ -862,7 +862,7 @@
         localStorage.removeItem('my_wallet_remember_email');
       }
 
-      showToast('Welcome back', `Signed in as ${result.data.user.name}.`, 'success');
+      showToast('Welcome back', `Logged in as ${result.data.user.name}.`, 'success');
       setTimeout(() => {
         window.location.href = 'dashboard.html';
       }, 400);

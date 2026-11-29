@@ -170,7 +170,7 @@
       const id = $(this).data('delete-expense');
       global.WalletApp.showConfirmModal({
         title: 'Delete Expense Entry',
-        message: 'Are you sure you want to remove this expense? Your balance and budgets will recalculate automatically.',
+        message: 'Are you sure you want to remove this expense? Your balance will recalculate automatically.',
         confirmLabel: 'Delete Entry',
         danger: true,
         onConfirm: function () {
@@ -181,7 +181,7 @@
             resetExpenseForm();
           }
           renderExpensePage();
-          global.WalletApp.showToast('Expense deleted', 'Balances and budget tracking updated.', 'info');
+          global.WalletApp.showToast('Expense deleted', 'Available balance updated.', 'info');
         },
       });
     });

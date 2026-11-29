@@ -4,7 +4,7 @@ A personal finance management web application built purely with **HTML5, CSS3, E
 
 ## Features
 - **Dashboard & Live Metrics:** Available balance, income, expenses, and Udhaar receivables/payables with animated counters.
-- **Account Access:** Sign In, Sign Up, and Demo Login backed by browser `localStorage` (`my_wallet_accounts_v1` & `my_wallet_data_v1`).
+- **Account Access:** Log In, Sign Up, and Demo Login backed by browser `localStorage` (`my_wallet_accounts_v1` & `my_wallet_data_v1`).
 - **Cash Flow & Ledgers:** Income, Expenses, Udhaar Given, Udhaar Taken, Udhaar Manager (partial & full repayments), Daily Activity, Transactions, Settings, and CSV export.
 
 ## Run Locally
