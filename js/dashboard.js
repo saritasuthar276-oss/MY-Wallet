@@ -304,85 +304,6 @@
     );
   }
 
-  function renderSavingsPreview(data, symbol) {
-    const $container = $('#dashboard-savings-list');
-    const $card = $container.closest('.card');
-    const goals = (data.savingsGoals || []).slice(0, 3);
-    if (!goals.length) {
-      $container.empty();
-      setCardVisible($card, false);
-      return;
-    }
-
-    setCardVisible($card, true);
-
-    $container.html(
-      goals
-        .map((g) => {
-          const p = global.WalletCalc.calculateSavingsProgress(g);
-          return `
-        <div class="progress-item">
-          <div class="progress-head">
-            <span class="progress-name">${global.WalletApp.escapeHtml(g.name)}</span>
-            <span class="progress-numbers">${global.WalletCalc.formatCurrency(p.saved, symbol)} / ${global.WalletCalc.formatCurrency(p.target, symbol)}</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width:${p.pct}%"></div>
-          </div>
-          <div class="progress-foot">
-            <span>${p.pct}% funded</span>
-            <span>Target ${global.WalletApp.formatDisplayDate(g.targetDate)}</span>
-          </div>
-        </div>
-      `;
-        })
-        .join('')
-    );
-  }
-
-  function renderBudgetPreview(data, symbol) {
-    const $container = $('#dashboard-budget-list');
-    const $card = $container.closest('.card');
-    const currentMonth = global.WalletStorage.getTodayISO().slice(0, 7);
-    const budgets = global.WalletCalc.calculateBudgetProgress(data.budgets, data.expenses, currentMonth).slice(0, 4);
-
-    if (!budgets.length) {
-      $container.empty();
-      setCardVisible($card, false);
-      return;
-    }
-
-    setCardVisible($card, true);
-
-    $container.html(
-      budgets
-        .map((b) => {
-          const fillClass =
-            b.status === 'Exceeded'
-              ? 'progress-fill--over'
-              : b.status === 'Near Limit'
-              ? 'progress-fill--warn'
-              : 'progress-fill--ok';
-          return `
-        <div class="progress-item">
-          <div class="progress-head">
-            <span class="progress-name">${global.WalletApp.escapeHtml(b.category)}</span>
-            <span class="progress-numbers">${global.WalletCalc.formatCurrency(b.spent, symbol)} / ${global.WalletCalc.formatCurrency(b.limitAmount, symbol)}</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill ${fillClass}" style="width:${b.clampedPct}%"></div>
-          </div>
-          <div class="progress-foot">
-            <span>${b.pct}% spent</span>
-            <span>${b.remaining >= 0 ? global.WalletCalc.formatCurrency(b.remaining, symbol) + ' left' : 'Over by ' + global.WalletCalc.formatCurrency(Math.abs(b.remaining), symbol)}</span>
-          </div>
-        </div>
-      `;
-        })
-        .join('')
-    );
-  }
-
   function renderDashboard() {
     if (!document.getElementById('dashboard-page')) return;
     const data = global.WalletStorage.loadData();
@@ -393,8 +314,6 @@
     renderCharts(data, symbol);
     renderRecentTransactions(data, symbol);
     renderUdhaarSummary(data, summary, symbol);
-    renderSavingsPreview(data, symbol);
-    renderBudgetPreview(data, symbol);
 
     $('#dashboard-page .grid-2').each(function () {
       syncGridSection($(this));

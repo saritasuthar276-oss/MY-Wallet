@@ -51,7 +51,6 @@
 
     const totalReceivable = Math.max(0, totalUdhaarGiven - repaymentsReceived);
     const totalPayable = Math.max(0, totalUdhaarTaken - repaymentsMade);
-    const totalSavings = sumAmounts(safe.savingsGoals, 'savedAmount');
 
     return {
       openingBalance,
@@ -64,7 +63,6 @@
       availableBalance,
       totalReceivable,
       totalPayable,
-      totalSavings,
       netSavingsRate: totalIncome > 0 ? Math.round(((totalIncome - totalExpenses) / totalIncome) * 100) : 0,
     };
   }
@@ -156,49 +154,6 @@
     return months;
   }
 
-  function calculateBudgetProgress(budgets, expenses, targetMonth) {
-    const safeBudgets = Array.isArray(budgets) ? budgets : [];
-    const safeExpenses = Array.isArray(expenses) ? expenses : [];
-
-    return safeBudgets.map((b) => {
-      const month = b.month || targetMonth;
-      const spent = safeExpenses
-        .filter((e) => e && e.category === b.category && (!month || (e.date && e.date.startsWith(month))))
-        .reduce((sum, e) => sum + toNumber(e.amount), 0);
-      const limit = toNumber(b.limitAmount);
-      const remaining = limit - spent;
-      const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
-      let status = 'Healthy';
-      if (pct >= 100) status = 'Exceeded';
-      else if (pct >= 80) status = 'Near Limit';
-
-      return {
-        ...b,
-        month,
-        limitAmount: limit,
-        spent,
-        remaining,
-        pct,
-        clampedPct: Math.min(100, Math.max(0, pct)),
-        status,
-      };
-    });
-  }
-
-  function calculateSavingsProgress(goal) {
-    const target = toNumber(goal && goal.targetAmount);
-    const saved = toNumber(goal && goal.savedAmount);
-    const remaining = Math.max(0, target - saved);
-    const pct = target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
-    return {
-      target,
-      saved,
-      remaining,
-      pct,
-      isCompleted: target > 0 && saved >= target,
-    };
-  }
-
   function formatCurrency(amount, symbol = '₹') {
     const num = toNumber(amount);
     const absFormatted = new Intl.NumberFormat('en-IN', {
@@ -216,8 +171,6 @@
     calculateDailySummary,
     calculateCategoryBreakdown,
     calculateMonthlySeries,
-    calculateBudgetProgress,
-    calculateSavingsProgress,
     formatCurrency,
   };
 

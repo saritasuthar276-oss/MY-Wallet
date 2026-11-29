@@ -30,15 +30,6 @@
       ],
     },
     {
-      label: 'Planning & Insights',
-      items: [
-        { href: 'budget.html', label: 'Budget Planner', icon: 'pie-chart' },
-        { href: 'analytics.html', label: 'Analytics', icon: 'bar-chart-3' },
-        { href: 'savings.html', label: 'Savings Goals', icon: 'target' },
-        { href: 'money-diary.html', label: 'Money Diary', icon: 'book-open' },
-      ],
-    },
-    {
       label: 'Preferences',
       items: [
         { href: 'settings.html', label: 'Settings', icon: 'settings' },
@@ -85,26 +76,6 @@
     const summary = global.WalletCalc.calculateFinancialSummary(data);
     const today = global.WalletStorage.getTodayISO();
     const notifications = [];
-
-    // Check budgets near or over limit
-    const budgets = global.WalletCalc.calculateBudgetProgress(
-      data.budgets,
-      data.expenses,
-      today.slice(0, 7)
-    );
-    budgets.forEach((b) => {
-      if (b.status === 'Exceeded') {
-        notifications.push({
-          title: `${b.category} budget exceeded`,
-          meta: `${b.pct}% used for ${b.month}`,
-        });
-      } else if (b.status === 'Near Limit') {
-        notifications.push({
-          title: `${b.category} budget at ${b.pct}%`,
-          meta: `Approaching monthly limit`,
-        });
-      }
-    });
 
     // Check pending Udhaar due dates
     (data.udhaarGiven || []).forEach((u) => {
@@ -191,7 +162,7 @@
         <div class="sidebar-footer">
           <div class="sidebar-balance-mini">
             <div class="sidebar-balance-label">Available Balance</div>
-            <div class="sidebar-balance-value" data-live-balance>${global.WalletCalc.formatCurrency(0, symbol)}</div>
+            <div class="sidebar-balance-value" data-live-balance>${global.WalletCalc.formatCurrency(summary.availableBalance, symbol)}</div>
           </div>
         </div>
       </aside>
@@ -287,7 +258,9 @@
     bindShellInteractions();
     applyTheme(data.user.theme || 'dark');
     refreshIcons();
-    animateCurrency('[data-live-balance]', summary.availableBalance, symbol, 650);
+    $('[data-live-balance]')
+      .data('countValue', summary.availableBalance)
+      .data('countSymbol', symbol);
   }
 
   function bindShellInteractions() {
@@ -813,7 +786,7 @@
     $('#settings-clear-all').on('click', function () {
       showConfirmModal({
         title: 'Clear All Records',
-        message: 'Erase all transactions, Udhaar records, budgets, goals, and notes? This cannot be undone.',
+        message: 'Erase all transactions and Udhaar records? This cannot be undone.',
         confirmLabel: 'Clear Everything',
         danger: true,
         onConfirm: function () {
@@ -853,10 +826,22 @@
     });
   }
 
-  $(function () {
+  let shellInitialized = false;
+
+  function bootShell() {
+    if (shellInitialized) return;
+    shellInitialized = true;
     const data = global.WalletStorage.loadData();
     applyTheme(data.user.theme || 'dark');
     renderAppShell();
+  }
+
+  if (document.readyState !== 'loading') {
+    bootShell();
+  }
+
+  $(function () {
+    bootShell();
     initLandingFaq();
     initLoginPage();
     initSettingsPage();

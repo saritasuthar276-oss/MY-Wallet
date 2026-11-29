@@ -4,10 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dashboard — MY WALLET</title>
-    <meta name="description" content="MY WALLET financial overview dashboard with available balance, cash flow charts, Udhaar summary, budgets, and savings goals." />
+    <meta name="description" content="MY WALLET financial overview dashboard with available balance, cash flow charts, and Udhaar summary." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <script>try{var d=JSON.parse(localStorage.getItem('my_wallet_data_v1'));if(d&&d.user&&d.user.theme)document.documentElement.setAttribute('data-theme',d.user.theme);}catch(e){}</script>
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/components.css" />
@@ -50,10 +51,10 @@
               <span class="banner-kicker">Executive Wealth Summary</span>
               <h2 class="banner-title">Your Money. Your Control.</h2>
               <p class="banner-subtitle">
-                Real-time liquid balance, monthly cash flow velocity, outstanding Udhaar positions, and active budget discipline in one unified view.
+                Real-time liquid balance, monthly cash flow velocity, and outstanding Udhaar positions in one unified view.
               </p>
               <div class="banner-cta-row">
-                <a href="analytics.html" class="btn btn-gold btn-sm">View Deep Analytics</a>
+                <a href="transactions.html" class="btn btn-gold btn-sm">View Transactions</a>
                 <a href="udhaar-manager.html" class="btn btn-secondary btn-sm">Reconcile Udhaar</a>
               </div>
             </div>
@@ -113,7 +114,7 @@
                   <h2 class="card-title">Monthly Income vs Expenses</h2>
                   <p class="card-subtitle">6-month comparative cash flow trend</p>
                 </div>
-                <a href="analytics.html" class="btn btn-ghost btn-sm">Full Report</a>
+                <a href="transactions.html" class="btn btn-ghost btn-sm">Transactions</a>
               </div>
               <div class="chart-canvas-wrap">
                 <canvas id="dashboard-monthly-chart" aria-label="Monthly income versus expenses chart"></canvas>
@@ -176,30 +177,6 @@
                 </div>
               </div>
               <div class="progress-list" id="dashboard-udhaar-list"></div>
-            </article>
-          </section>
-
-          <section class="grid-2">
-            <article class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">Savings Goal Progress</h2>
-                  <p class="card-subtitle">Dedicated reserves tracked separately from expenses</p>
-                </div>
-                <a href="savings.html" class="btn btn-ghost btn-sm">Manage Goals</a>
-              </div>
-              <div class="progress-list" id="dashboard-savings-list"></div>
-            </article>
-
-            <article class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">Monthly Budget Progress</h2>
-                  <p class="card-subtitle">Category utilization for the current month</p>
-                </div>
-                <a href="budget.html" class="btn btn-ghost btn-sm">Adjust Budgets</a>
-              </div>
-              <div class="progress-list" id="dashboard-budget-list"></div>
             </article>
           </section>
         </main>

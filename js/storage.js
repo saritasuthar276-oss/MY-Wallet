@@ -365,74 +365,6 @@
           createdAt: Date.now() - 86400000 * 5,
         },
       ],
-      budgets: [
-        { id: 'bud-601', category: 'Food', month: currentMonth, limitAmount: 6000 },
-        { id: 'bud-602', category: 'Shopping', month: currentMonth, limitAmount: 10000 },
-        { id: 'bud-603', category: 'Bills', month: currentMonth, limitAmount: 8000 },
-        { id: 'bud-604', category: 'Travel', month: currentMonth, limitAmount: 7000 },
-        { id: 'bud-605', category: 'Entertainment', month: currentMonth, limitAmount: 4000 },
-      ],
-      savingsGoals: [
-        {
-          id: 'sav-701',
-          name: 'New Laptop',
-          targetAmount: 165000,
-          savedAmount: 112000,
-          targetDate: monthOffsetISO(today, 3, 15),
-          notes: 'M4 Pro workstation upgrade',
-          createdAt: Date.now() - 86400000 * 60,
-        },
-        {
-          id: 'sav-702',
-          name: 'Emergency Fund',
-          targetAmount: 300000,
-          savedAmount: 185000,
-          targetDate: monthOffsetISO(today, 8, 1),
-          notes: '6-month liquid safety reserve',
-          createdAt: Date.now() - 86400000 * 90,
-        },
-        {
-          id: 'sav-703',
-          name: 'Travel Fund',
-          targetAmount: 95000,
-          savedAmount: 42000,
-          targetDate: monthOffsetISO(today, 5, 10),
-          notes: 'Autumn architectural tour',
-          createdAt: Date.now() - 86400000 * 40,
-        },
-        {
-          id: 'sav-704',
-          name: 'Education Fund',
-          targetAmount: 120000,
-          savedAmount: 78000,
-          targetDate: monthOffsetISO(today, 6, 20),
-          notes: 'Executive finance & product fellowship',
-          createdAt: Date.now() - 86400000 * 50,
-        },
-      ],
-      diaryNotes: [
-        {
-          id: 'dia-801',
-          date: today,
-          title: 'Reviewed November recurring subscriptions',
-          description: 'Cancelled two unused cloud tools and moved ₹8,000 surplus from freelance milestone into the New Laptop reserve.',
-          createdAt: Date.now() - 3600000 * 4,
-        },
-        {
-          id: 'dia-802',
-          date: shiftDateISO(today, -3),
-          title: 'Vikram settled apartment deposit Udhaar',
-          description: 'Received ₹5,000 full settlement via bank transfer. Updated Udhaar Manager and verified available balance.',
-          createdAt: Date.now() - 86400000 * 3,
-        },
-        {
-          id: 'dia-803',
-          date: shiftDateISO(today, -7),
-          title: 'Monthly dining & coffee cap check',
-          description: 'Food spending stays comfortably under ₹6,000 monthly ceiling. Keeping weekend outings budgeted.',
-          createdAt: Date.now() - 86400000 * 7,
-        },
-      ],
     };
   }
 
@@ -449,9 +381,6 @@
       udhaarGiven: parsed && Array.isArray(parsed.udhaarGiven) ? parsed.udhaarGiven : seed.udhaarGiven,
       udhaarTaken: parsed && Array.isArray(parsed.udhaarTaken) ? parsed.udhaarTaken : seed.udhaarTaken,
       repayments: parsed && Array.isArray(parsed.repayments) ? parsed.repayments : seed.repayments,
-      budgets: parsed && Array.isArray(parsed.budgets) ? parsed.budgets : seed.budgets,
-      savingsGoals: parsed && Array.isArray(parsed.savingsGoals) ? parsed.savingsGoals : seed.savingsGoals,
-      diaryNotes: parsed && Array.isArray(parsed.diaryNotes) ? parsed.diaryNotes : seed.diaryNotes,
     };
     if (!merged.user.currencySymbol) {
       merged.user.currencySymbol = CURRENCY_SYMBOLS[merged.user.currency] || '₹';
@@ -551,9 +480,6 @@
       udhaarGiven: [],
       udhaarTaken: [],
       repayments: [],
-      budgets: [],
-      savingsGoals: [],
-      diaryNotes: [],
     };
   }
 
@@ -661,9 +587,6 @@
       udhaarGiven: [],
       udhaarTaken: [],
       repayments: [],
-      budgets: [],
-      savingsGoals: [],
-      diaryNotes: [],
     };
     return saveData(empty);
   }

@@ -17,7 +17,6 @@ test('Available Balance follows exact financial accounting rules', () => {
       { id: 'r-1', udhaarId: 'ug-1', direction: 'received', amount: 2000 },
       { id: 'r-2', udhaarId: 'ut-1', direction: 'made', amount: 1000 },
     ],
-    savingsGoals: [{ savedAmount: 15000 }],
   };
 
   // 10000 + 50000 + 3000 + 2000 - 12000 - 5000 - 1000 = 47000
@@ -27,7 +26,6 @@ test('Available Balance follows exact financial accounting rules', () => {
   assert.equal(summary.totalPayable, 2000);
   assert.equal(summary.totalIncome, 50000);
   assert.equal(summary.totalExpenses, 12000);
-  assert.equal(summary.totalSavings, 15000);
 });
 
 test('Udhaar record stats calculate Pending, Partial, and Settled accurately', () => {
@@ -44,24 +42,6 @@ test('Udhaar record stats calculate Pending, Partial, and Settled accurately', (
     ]).status,
     'Settled'
   );
-});
-
-test('Budget progress computes spent, remaining, and warning states', () => {
-  const budgets = [
-    { id: 'b1', category: 'Food', month: '2026-11', limitAmount: 5000 },
-    { id: 'b2', category: 'Travel', month: '2026-11', limitAmount: 4000 },
-    { id: 'b3', category: 'Bills', month: '2026-11', limitAmount: 3000 },
-  ];
-  const expenses = [
-    { category: 'Food', date: '2026-11-10', amount: 2000 },
-    { category: 'Travel', date: '2026-11-12', amount: 3400 },
-    { category: 'Bills', date: '2026-11-05', amount: 3500 },
-  ];
-  const result = calc.calculateBudgetProgress(budgets, expenses, '2026-11');
-  assert.equal(result[0].status, 'Healthy');
-  assert.equal(result[1].status, 'Near Limit');
-  assert.equal(result[2].status, 'Exceeded');
-  assert.equal(result[2].remaining, -500);
 });
 
 test('Validation rejects invalid amounts, emails, and empty Udhaar names', () => {

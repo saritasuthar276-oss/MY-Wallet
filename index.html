@@ -4,13 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MY WALLET — Your Money. Your Control.</title>
-    <meta name="description" content="MY WALLET is a luxury personal finance management system for tracking income, expenses, Udhaar lending, budgets, savings goals, and daily financial insights." />
+    <meta name="description" content="MY WALLET is a luxury personal finance management system for tracking income, expenses, Udhaar lending, and daily financial activity." />
     <meta property="og:title" content="MY WALLET — Your Money. Your Control." />
-    <meta property="og:description" content="Luxury personal finance management system for cash flow, Udhaar ledgers, budgets, and savings goals." />
+    <meta property="og:description" content="Luxury personal finance management system for cash flow, Udhaar ledgers, and daily financial tracking." />
     <meta property="og:type" content="website" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <script>try{var d=JSON.parse(localStorage.getItem('my_wallet_data_v1'));if(d&&d.user&&d.user.theme)document.documentElement.setAttribute('data-theme',d.user.theme);}catch(e){}</script>
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/components.css" />
@@ -53,7 +54,7 @@
             <h1 class="hero-headline">MY WALLET</h1>
             <p class="hero-tagline">Your Money. Your Control.</p>
             <p class="hero-description">
-              A disciplined personal finance command center engineered for real cash-flow clarity. Track income, categorize expenses, reconcile Udhaar lending and borrowing without double-counting, and plan savings milestones in one refined ledger.
+              A disciplined personal finance command center engineered for real cash-flow clarity. Track income, categorize expenses, reconcile Udhaar lending and borrowing without double-counting, and review daily activity in one refined ledger.
             </p>
             <div class="hero-actions">
               <a href="login.html" class="btn btn-gold">
@@ -73,7 +74,7 @@
           <span class="section-kicker">Core Architecture</span>
           <h2 class="section-title">Designed for accurate personal accounting</h2>
           <p class="text-secondary">
-            Every module connects to a unified local ledger so balances, budgets, receivables, payables, and charts update instantaneously.
+            Every module connects to a unified local ledger so balances, cash flow, receivables, payables, and activity update instantaneously.
           </p>
         </div>
 
@@ -82,7 +83,7 @@
             <span class="bento-index">01 · CASH FLOW PRECISION</span>
             <h3 class="bento-title">True Available Balance &amp; Daily Ledger</h3>
             <p class="bento-desc">
-              Monitor opening balance, income, expenses, Udhaar cash movements, and repayments with exact double-entry-inspired discipline. Savings allocations remain separated from expenses so spending analytics stay honest.
+              Monitor opening balance, income, expenses, Udhaar cash movements, and repayments with exact double-entry-inspired discipline so your real liquid cash is always clear.
             </p>
           </article>
 
@@ -95,33 +96,25 @@
           </article>
 
           <article class="bento-card">
-            <span class="bento-index">03 · BUDGET PLANNER</span>
-            <h3 class="bento-title">Category Thresholds</h3>
+            <span class="bento-index">03 · DAILY ACTIVITY</span>
+            <h3 class="bento-title">Income, Expenses &amp; History</h3>
             <p class="bento-desc">
-              Set monthly spending ceilings across Food, Travel, Bills, Education, and Shopping with live utilization bars and warning indicators.
+              Log categorized inflows and outflows, filter transactions by date or payment method, and inspect daily net cash movement at a glance.
             </p>
           </article>
 
-          <article class="bento-card">
-            <span class="bento-index">04 · VISUAL ANALYTICS</span>
-            <h3 class="bento-title">Interactive Financial Charts</h3>
+          <article class="bento-card bento-card--wide">
+            <span class="bento-index">04 · LOCAL PRIVACY &amp; EXPORT</span>
+            <h3 class="bento-title">Browser Ledger &amp; CSV Backup</h3>
             <p class="bento-desc">
-              Inspect 6-month income vs. expense velocity, category share doughnuts, and custom date-range cash flow comparisons powered by Chart.js.
-            </p>
-          </article>
-
-          <article class="bento-card">
-            <span class="bento-index">05 · GOALS &amp; DIARY</span>
-            <h3 class="bento-title">Savings &amp; Money Diary</h3>
-            <p class="bento-desc">
-              Fund dedicated milestones like an Emergency Reserve or New Laptop and capture daily financial reflections alongside your net cash summary.
+              Your accounts and records stay privately stored in your browser with multi-account sign-in support and one-click CSV ledger export anytime.
             </p>
           </article>
         </div>
 
         <div class="proof-strip" id="udhaar-discipline">
           <div>
-            <div class="proof-metric-value">15 Pages</div>
+            <div class="proof-metric-value">11 Pages</div>
             <div class="proof-metric-label">Dedicated financial workflows</div>
           </div>
           <div>
@@ -145,7 +138,7 @@
             <span class="section-kicker">Financial Discipline</span>
             <h2 class="section-title" id="faq-heading">Frequently Asked Questions</h2>
             <p class="text-secondary">
-              How MY WALLET enforces clean separation between real earnings, expenses, Udhaar obligations, and savings reserves.
+              How MY WALLET enforces clean separation between real earnings, expenses, and Udhaar obligations.
             </p>
             <div style="margin-top:8px">
               <a href="dashboard.html" class="btn btn-secondary">
@@ -225,51 +218,11 @@
                   aria-controls="faq-panel-4"
                   id="faq-trigger-4"
                 >
-                  <span>Do Savings Goal allocations reduce my monthly budget or count as expenses?</span>
-                  <i data-lucide="chevron-down" class="faq-chevron"></i>
-                </button>
-              </h3>
-              <div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-trigger-4" hidden>
-                <div class="faq-answer">
-                  No. Transferring funds toward goals such as an Emergency Fund, New Laptop, or Travel Fund updates your dedicated goal progress bar while keeping your expense ledger and category budgets strictly focused on actual consumption.
-                </div>
-              </div>
-            </article>
-
-            <article class="faq-item">
-              <h3 class="faq-question-heading">
-                <button
-                  type="button"
-                  class="faq-trigger"
-                  aria-expanded="false"
-                  aria-controls="faq-panel-5"
-                  id="faq-trigger-5"
-                >
-                  <span>How does the Budget Planner monitor category limits and warnings?</span>
-                  <i data-lucide="chevron-down" class="faq-chevron"></i>
-                </button>
-              </h3>
-              <div class="faq-panel" id="faq-panel-5" role="region" aria-labelledby="faq-trigger-5" hidden>
-                <div class="faq-answer">
-                  Each category budget compares your configured monthly limit against expenses logged in that same category and month. Categories stay Healthy below 80%, shift to Near Limit from 80% to 99%, and surface an Exceeded warning once spending reaches or surpasses 100%.
-                </div>
-              </div>
-            </article>
-
-            <article class="faq-item">
-              <h3 class="faq-question-heading">
-                <button
-                  type="button"
-                  class="faq-trigger"
-                  aria-expanded="false"
-                  aria-controls="faq-panel-6"
-                  id="faq-trigger-6"
-                >
                   <span>Where is my data stored, and how can I back up or reset my ledger?</span>
                   <i data-lucide="chevron-down" class="faq-chevron"></i>
                 </button>
               </h3>
-              <div class="faq-panel" id="faq-panel-6" role="region" aria-labelledby="faq-trigger-6" hidden>
+              <div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-trigger-4" hidden>
                 <div class="faq-answer">
                   All records are persisted locally in your browser via LocalStorage so edits survive refreshes with zero external servers. You can export your full transaction history to CSV anytime from Transactions or Settings, or restore the sample portfolio with confirmation.
                 </div>
