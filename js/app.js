@@ -310,6 +310,21 @@
       $(this).attr('aria-expanded', String(willOpen));
     });
 
+    $('#profile-panel').on('click', 'a.dropdown-item', function (e) {
+      const href = $(this).attr('href');
+      $('.dropdown-panel').removeClass('is-open');
+      $('#notif-trigger, #profile-trigger').attr('aria-expanded', 'false');
+      if (!href) return;
+      e.preventDefault();
+      const current = getCurrentPageName();
+      if (current === href || current === href.replace('.html', '')) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Already on this page', `Viewing ${$(this).text().trim()}.`, 'info');
+        return;
+      }
+      window.location.assign(href);
+    });
+
     $(document).on('click', function (e) {
       if (!$(e.target).closest('.dropdown-anchor').length) {
         $('.dropdown-panel').removeClass('is-open');
