@@ -533,13 +533,9 @@
     return { ok: true, data: freshData };
   }
 
-  function deriveNameFromEmail(email) {
-    const local = String(email || '').split('@')[0] || 'Member';
-    const cleaned = local
-      .replace(/[._-]+/g, ' ')
-      .trim()
-      .replace(/\b\w/g, (ch) => ch.toUpperCase());
-    return cleaned || 'Member';
+  function isAuthenticated() {
+    const data = loadData();
+    return Boolean(data && data.user && data.user.isAuthenticated === true);
   }
 
   function authenticateAccount(email, password) {
@@ -571,33 +567,12 @@
       return { ok: true, data: demo, isDemo: true };
     }
 
-    const existingActive = loadData();
-    const currentTheme = (existingActive.user && existingActive.user.theme) || 'dark';
-    const ledger =
-      existingActive && existingActive.user && normalizeEmail(existingActive.user.email) === emailKey
-        ? normalizeLedger(existingActive)
-        : createEmptyLedger({
-            name: deriveNameFromEmail(cleanEmail),
-            email: cleanEmail,
-            accountEmail: emailKey,
-            currency: 'INR',
-            currencySymbol: CURRENCY_SYMBOLS.INR,
-            openingBalance: 0,
-            theme: currentTheme,
-          });
-
-    ledger.user.email = cleanEmail;
-    ledger.user.accountEmail = emailKey;
-    ledger.user.isAuthenticated = true;
-
-    accounts[emailKey] = {
-      password,
-      createdAt: Date.now(),
-      data: ledger,
+    return {
+      ok: false,
+      field: 'email',
+      needsSignup: true,
+      message: 'No account found with this email. Please Sign Up first.',
     };
-    saveAccounts(accounts);
-    saveData(ledger);
-    return { ok: true, data: ledger };
   }
 
   function activateDemoSession() {
@@ -646,6 +621,7 @@
     loadData,
     saveData,
     loadAccounts,
+    isAuthenticated,
     registerAccount,
     authenticateAccount,
     activateDemoSession,

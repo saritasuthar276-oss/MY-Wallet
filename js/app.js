@@ -242,9 +242,24 @@
     } catch (e) {}
   }
 
+  function isUserAuthenticated() {
+    if (global.WalletStorage && typeof global.WalletStorage.isAuthenticated === 'function') {
+      return global.WalletStorage.isAuthenticated();
+    }
+    const data = global.WalletStorage.loadData();
+    return Boolean(data && data.user && data.user.isAuthenticated === true);
+  }
+
+  function requireAuthForShell() {
+    if (!document.getElementById('app-shell')) return true;
+    if (isUserAuthenticated()) return true;
+    window.location.replace('login.html?mode=signup');
+    return false;
+  }
+
   function renderAppShell() {
     const shell = document.getElementById('app-shell');
-    if (!shell) return;
+    if (!shell || !requireAuthForShell()) return;
 
     const currentPage = getCurrentPageName();
     const data = global.WalletStorage.loadData();
@@ -843,6 +858,11 @@
         global.WalletValidation.showFieldErrors(this, {
           [result.field || 'email']: result.message,
         });
+        if (result.needsSignup) {
+          showToast('Sign up required', 'No account found with this email. Please Sign Up first.', 'warning', {
+            skipLog: true,
+          });
+        }
         return;
       }
 
@@ -1040,11 +1060,32 @@
     });
   }
 
+  function initLandingAuthLinks() {
+    if (!document.body || !document.body.classList || !document.body.classList.contains('landing-body')) {
+      return;
+    }
+
+    function syncLandingLinks() {
+      const target = isUserAuthenticated() ? 'dashboard.html' : 'login.html?mode=signup';
+      $('[data-auth-dashboard]').attr('href', target);
+    }
+
+    syncLandingLinks();
+    $(window).on('pageshow storage', syncLandingLinks);
+
+    $(document).on('click', '[data-auth-dashboard]', function (e) {
+      if (isUserAuthenticated()) return;
+      e.preventDefault();
+      window.location.href = 'login.html?mode=signup';
+    });
+  }
+
   function bootShell() {
     if (shellInitialized) return;
     shellInitialized = true;
     const data = global.WalletStorage.loadData();
     applyTheme(data.user.theme || 'dark');
+    if (!requireAuthForShell()) return;
     renderAppShell();
   }
 
@@ -1054,9 +1095,11 @@
 
   $(function () {
     bootShell();
+    if (!requireAuthForShell()) return;
     bindThemeToggle();
     applyTheme(global.WalletStorage.loadData().user.theme || 'dark');
     surfacePendingAlertToasts(global.WalletStorage.loadData());
+    initLandingAuthLinks();
     initLandingFaq();
     initLoginPage();
     initSettingsPage();
