@@ -322,11 +322,24 @@
     global.WalletApp.updateSidebarBalance();
   }
 
-  $(function () {
+  let themeListenerBound = false;
+
+  function initDashboardPage() {
+    if (!document.getElementById('dashboard-page')) return;
     renderDashboard();
-    document.addEventListener('wallet:themeChanged', function () {
-      const data = global.WalletStorage.loadData();
-      renderCharts(data, data.user.currencySymbol || '₹');
-    });
-  });
+    if (!themeListenerBound) {
+      themeListenerBound = true;
+      document.addEventListener('wallet:themeChanged', function () {
+        if (!document.getElementById('dashboard-page')) return;
+        const data = global.WalletStorage.loadData();
+        renderCharts(data, data.user.currencySymbol || '₹');
+      });
+    }
+  }
+
+  if (global.WalletApp && typeof global.WalletApp.registerPageInit === 'function') {
+    global.WalletApp.registerPageInit(initDashboardPage);
+  } else {
+    $(initDashboardPage);
+  }
 })(window, jQuery);

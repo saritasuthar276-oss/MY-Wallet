@@ -80,7 +80,7 @@
     $('#expense-cancel-edit').hide();
   }
 
-  $(function () {
+  function initExpensePage() {
     if (!document.getElementById('expense-page')) return;
 
     const $form = $('#add-expense-form');
@@ -141,7 +141,9 @@
       );
     });
 
-    $(document).on('click', '[data-edit-expense]', function () {
+    $(document)
+      .off('click.walletExpenses')
+      .on('click.walletExpenses', '[data-edit-expense]', function () {
       const id = $(this).data('edit-expense');
       const data = global.WalletStorage.loadData();
       const record = (data.expenses || []).find((ex) => ex.id === id);
@@ -166,7 +168,7 @@
       resetExpenseForm();
     });
 
-    $(document).on('click', '[data-delete-expense]', function () {
+    $(document).on('click.walletExpenses', '[data-delete-expense]', function () {
       const id = $(this).data('delete-expense');
       global.WalletApp.showConfirmModal({
         title: 'Delete Expense Entry',
@@ -185,5 +187,11 @@
         },
       });
     });
-  });
+  }
+
+  if (global.WalletApp && typeof global.WalletApp.registerPageInit === 'function') {
+    global.WalletApp.registerPageInit(initExpensePage);
+  } else {
+    $(initExpensePage);
+  }
 })(window, jQuery);

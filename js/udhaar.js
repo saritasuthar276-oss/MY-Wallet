@@ -320,7 +320,7 @@
     return true;
   }
 
-  $(function () {
+  function initUdhaarPages() {
     // Udhaar Given page
     if (document.getElementById('udhaar-given-page')) {
       $('#ug-date').val(global.WalletStorage.getTodayISO());
@@ -358,7 +358,9 @@
         global.WalletApp.showToast('Udhaar Given recorded', `Lent to ${payload.personName}. Receivable increased.`, 'success');
       });
 
-      $(document).on('click', '[data-delete-ug]', function () {
+      $(document)
+        .off('click.walletUdhaarGiven')
+        .on('click.walletUdhaarGiven', '[data-delete-ug]', function () {
         const id = $(this).data('delete-ug');
         global.WalletApp.showConfirmModal({
           title: 'Delete Udhaar Given',
@@ -414,7 +416,9 @@
         global.WalletApp.showToast('Udhaar Taken recorded', `Borrowed from ${payload.personName}. Payable updated.`, 'success');
       });
 
-      $(document).on('click', '[data-delete-ut]', function () {
+      $(document)
+        .off('click.walletUdhaarTaken')
+        .on('click.walletUdhaarTaken', '[data-delete-ut]', function () {
         const id = $(this).data('delete-ut');
         global.WalletApp.showConfirmModal({
           title: 'Delete Udhaar Taken',
@@ -440,7 +444,9 @@
       $('#um-search').on('input', renderUdhaarManager);
       $('#um-type-filter, #um-status-filter').on('change', renderUdhaarManager);
 
-      $(document).on('click', '[data-partial-repay]', function () {
+      $(document)
+        .off('click.walletUdhaarManager')
+        .on('click.walletUdhaarManager', '[data-partial-repay]', function () {
         const [direction, id] = String($(this).data('partial-repay')).split(':');
         const data = global.WalletStorage.loadData();
         const list = direction === 'received' ? data.udhaarGiven : data.udhaarTaken;
@@ -485,7 +491,7 @@
         global.WalletApp.showToast('Repayment recorded', 'Available balance and ledger updated.', 'success');
       });
 
-      $(document).on('click', '[data-full-repay]', function () {
+      $(document).on('click.walletUdhaarManager', '[data-full-repay]', function () {
         const [direction, id] = String($(this).data('full-repay')).split(':');
         const data = global.WalletStorage.loadData();
         const list = direction === 'received' ? data.udhaarGiven : data.udhaarTaken;
@@ -506,5 +512,11 @@
         });
       });
     }
-  });
+  }
+
+  if (global.WalletApp && typeof global.WalletApp.registerPageInit === 'function') {
+    global.WalletApp.registerPageInit(initUdhaarPages);
+  } else {
+    $(initUdhaarPages);
+  }
 })(window, jQuery);

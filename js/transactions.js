@@ -339,7 +339,7 @@
     global.WalletApp.updateSidebarBalance();
   }
 
-  $(function () {
+  function initTransactionsAndDailyPages() {
     if (document.getElementById('transactions-page')) {
       populateTransactionCategoryFilter();
       const params = new URLSearchParams(window.location.search);
@@ -365,7 +365,9 @@
         global.WalletApp.showToast('CSV exported', 'Transactions downloaded as CSV.', 'success');
       });
 
-      $(document).on('click', '[data-edit-tx]', function () {
+      $(document)
+        .off('click.walletTx')
+        .on('click.walletTx', '[data-edit-tx]', function () {
         const [store, id] = String($(this).data('edit-tx')).split(':');
         openEditTransactionModal(store, id);
       });
@@ -407,7 +409,7 @@
         global.WalletApp.showToast('Transaction updated', 'Ledger recalculated successfully.', 'success');
       });
 
-      $(document).on('click', '[data-delete-tx]', function () {
+      $(document).on('click.walletTx', '[data-delete-tx]', function () {
         const [store, id] = String($(this).data('delete-tx')).split(':');
         global.WalletApp.showConfirmModal({
           title: 'Delete Transaction',
@@ -499,5 +501,11 @@
         global.WalletApp.showToast('Activity logged', 'Daily activity updated.', 'success');
       });
     }
-  });
+  }
+
+  if (global.WalletApp && typeof global.WalletApp.registerPageInit === 'function') {
+    global.WalletApp.registerPageInit(initTransactionsAndDailyPages);
+  } else {
+    $(initTransactionsAndDailyPages);
+  }
 })(window, jQuery);

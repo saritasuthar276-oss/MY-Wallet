@@ -81,7 +81,7 @@
     $('#income-cancel-edit').hide();
   }
 
-  $(function () {
+  function initIncomePage() {
     if (!document.getElementById('income-page')) return;
 
     const $form = $('#add-income-form');
@@ -146,7 +146,9 @@
       );
     });
 
-    $(document).on('click', '[data-edit-income]', function () {
+    $(document)
+      .off('click.walletIncome')
+      .on('click.walletIncome', '[data-edit-income]', function () {
       const id = $(this).data('edit-income');
       const data = global.WalletStorage.loadData();
       const record = (data.incomes || []).find((i) => i.id === id);
@@ -172,7 +174,7 @@
       resetIncomeForm();
     });
 
-    $(document).on('click', '[data-delete-income]', function () {
+    $(document).on('click.walletIncome', '[data-delete-income]', function () {
       const id = $(this).data('delete-income');
       global.WalletApp.showConfirmModal({
         title: 'Delete Income Entry',
@@ -191,5 +193,11 @@
         },
       });
     });
-  });
+  }
+
+  if (global.WalletApp && typeof global.WalletApp.registerPageInit === 'function') {
+    global.WalletApp.registerPageInit(initIncomePage);
+  } else {
+    $(initIncomePage);
+  }
 })(window, jQuery);

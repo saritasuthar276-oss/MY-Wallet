@@ -37,7 +37,22 @@
     },
   ];
 
+  const APP_PAGES = new Set([
+    'dashboard.html',
+    'daily-activity.html',
+    'transactions.html',
+    'add-income.html',
+    'add-expense.html',
+    'udhaar-given.html',
+    'udhaar-taken.html',
+    'udhaar-manager.html',
+    'settings.html',
+  ]);
+
   function getCurrentPageName() {
+    if (global.WalletShell && typeof global.WalletShell.getCurrentPageName === 'function') {
+      return global.WalletShell.getCurrentPageName();
+    }
     const path = window.location.pathname.split('/').pop() || 'index.html';
     if (!path || path === '/') return 'index.html';
     return path.includes('.') ? path : `${path}.html`;
@@ -57,8 +72,12 @@
       const hasSvg = typeof btn.querySelector === 'function' && Boolean(btn.querySelector('svg'));
       if (currentIcon !== iconName || !hasSvg) {
         btn.setAttribute('data-theme-icon', iconName);
-        btn.innerHTML = `<i data-lucide="${iconName}"></i>`;
-        needsIcons = true;
+        if (global.WalletShell && typeof global.WalletShell.renderIcon === 'function') {
+          btn.innerHTML = global.WalletShell.renderIcon(iconName);
+        } else {
+          btn.innerHTML = `<i data-lucide="${iconName}"></i>`;
+          needsIcons = true;
+        }
       }
     });
     if (needsIcons) {
@@ -212,16 +231,22 @@
     const $panel = $('#notif-panel');
     if (!$panel.length) return;
     const current = data || global.WalletStorage.loadData();
-    const notifications = buildNotifications(current);
-    const unreadCount = getUnreadNotificationCount(notifications);
+    const useShell = global.WalletShell && typeof global.WalletShell.buildNotifications === 'function';
+    const notifications = useShell ? global.WalletShell.buildNotifications(current) : buildNotifications(current);
+    const unreadCount = useShell
+      ? global.WalletShell.getUnreadNotificationCount(notifications)
+      : getUnreadNotificationCount(notifications);
     const activeCount = notifications.filter((n) => !n.isSystemFallback).length;
+    const listHtml = useShell
+      ? global.WalletShell.renderNotificationListHtml(notifications)
+      : renderNotificationListHtml(notifications);
 
-    $panel.find('.dropdown-list').html(renderNotificationListHtml(notifications));
+    $panel.find('.dropdown-list').html(listHtml);
     const $badge = $('#notif-trigger .notification-count');
     $badge.text(unreadCount > 9 ? '9+' : String(unreadCount));
     $badge.toggleClass('is-empty', unreadCount === 0);
     $('#notif-count-label').text(activeCount > 0 ? `${activeCount} messages` : 'Up to date');
-    refreshIcons();
+    if (!useShell) refreshIcons();
   }
 
   function surfacePendingAlertToasts(data) {
@@ -269,14 +294,31 @@
     return false;
   }
 
+  let shellRenderedBound = false;
+
   function renderAppShell() {
     const shell = document.getElementById('app-shell');
     if (!shell || !requireAuthForShell()) return;
 
-    const currentPage = getCurrentPageName();
     const data = global.WalletStorage.loadData();
     const summary = global.WalletCalc.calculateFinancialSummary(data);
     const symbol = data.user.currencySymbol || '₹';
+
+    if (global.WalletShell && typeof global.WalletShell.renderSidebar === 'function') {
+      global.WalletShell.renderSidebar();
+      global.WalletShell.renderTopbar();
+      global.WalletShell.renderFooter();
+      if (!shellRenderedBound) {
+        shellRenderedBound = true;
+        bindShellInteractions();
+      }
+      $('[data-live-balance]')
+        .data('countValue', summary.availableBalance)
+        .data('countSymbol', symbol);
+      return;
+    }
+
+    const currentPage = getCurrentPageName();
     const notifications = buildNotifications(data);
     const unreadCount = getUnreadNotificationCount(notifications);
     const activeCount = notifications.filter((n) => !n.isSystemFallback).length;
@@ -488,14 +530,24 @@
       $('.dropdown-panel').removeClass('is-open');
       $('#notif-trigger, #profile-trigger').attr('aria-expanded', 'false');
       if (!href) return;
-      e.preventDefault();
-      const current = getCurrentPageName();
-      if (current === href || current === href.replace('.html', '')) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast('Already on this page', `Viewing ${$(this).text().trim()}.`, 'info', { skipLog: true });
+      const targetUrl = new URL(href, window.location.href);
+      const targetPage = normalizePjaxPage(targetUrl.pathname);
+      if (canUsePjax() && APP_PAGES.has(targetPage)) {
+        e.preventDefault();
+        if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast('Already on this page', `Viewing ${$(this).text().trim()}.`, 'info', { skipLog: true });
+          return;
+        }
+        navigateToAppPage(targetUrl.href);
         return;
       }
-      window.location.assign(href);
+      const current = getCurrentPageName();
+      if (current === href || current === href.replace('.html', '')) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Already on this page', `Viewing ${$(this).text().trim()}.`, 'info', { skipLog: true });
+      }
     });
 
     $(document).on('click', function (e) {
@@ -509,7 +561,12 @@
       e.preventDefault();
       const q = ($('#global-search-input').val() || '').trim();
       if (q) {
-        window.location.href = `transactions.html?q=${encodeURIComponent(q)}`;
+        const dest = `transactions.html?q=${encodeURIComponent(q)}`;
+        if (canUsePjax()) {
+          navigateToAppPage(dest);
+        } else {
+          window.location.href = dest;
+        }
       }
     });
 
@@ -519,6 +576,40 @@
       global.WalletStorage.saveData(data);
       window.location.href = 'login.html';
     });
+
+    if (canUsePjax() && !pjaxBound) {
+      pjaxBound = true;
+      $(document).on('click', '#app-shell a[href]', function (e) {
+        if (e.defaultPrevented) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.button && e.button !== 0)) return;
+        const $link = $(this);
+        if ($link.attr('target') === '_blank' || $link.is('[download]')) return;
+        if ($link.closest('#profile-panel').length) return;
+
+        const rawHref = $link.attr('href');
+        if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+
+        const targetUrl = new URL(rawHref, window.location.href);
+        if (targetUrl.origin !== window.location.origin) return;
+        const targetPage = normalizePjaxPage(targetUrl.pathname);
+        if (!APP_PAGES.has(targetPage)) return;
+
+        e.preventDefault();
+        $body.removeClass('sidebar-mobile-open');
+        $('#sidebar-backdrop').removeClass('is-open');
+        $('.dropdown-panel').removeClass('is-open');
+        $('#notif-trigger, #profile-trigger').attr('aria-expanded', 'false');
+        navigateToAppPage(targetUrl.href);
+      });
+
+      $(window).on('popstate', function () {
+        if (!document.getElementById('app-shell')) return;
+        const targetPage = normalizePjaxPage(window.location.pathname);
+        if (APP_PAGES.has(targetPage)) {
+          navigateToAppPage(window.location.href, { push: false, force: true });
+        }
+      });
+    }
   }
 
   function animateValue(selectorOrEl, targetValue, options = {}) {
@@ -1055,6 +1146,159 @@
     });
   }
 
+  const pageInits = [];
+  let pjaxBound = false;
+  let pjaxAbort = null;
+  const loadedScriptUrls = new Set();
+
+  function normalizePjaxPage(pathname) {
+    if (global.WalletShell && typeof global.WalletShell.normalizePageName === 'function') {
+      return global.WalletShell.normalizePageName(pathname);
+    }
+    const raw = String(pathname || '').split('/').pop() || 'index.html';
+    return raw.includes('.') ? raw : `${raw}.html`;
+  }
+
+  function canUsePjax() {
+    return (
+      typeof window.fetch === 'function' &&
+      typeof window.DOMParser === 'function' &&
+      window.location &&
+      window.location.protocol !== 'file:'
+    );
+  }
+
+  function registerExistingScripts() {
+    document.querySelectorAll('script[src]').forEach((s) => {
+      try {
+        loadedScriptUrls.add(new URL(s.getAttribute('src'), window.location.href).href);
+      } catch (e) {}
+    });
+  }
+
+  function loadScriptOnce(src) {
+    let absUrl = src;
+    try {
+      absUrl = new URL(src, window.location.href).href;
+    } catch (e) {}
+    if (loadedScriptUrls.has(absUrl)) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = absUrl;
+      script.onload = () => {
+        loadedScriptUrls.add(absUrl);
+        resolve();
+      };
+      script.onerror = () => reject(new Error(`Failed to load ${absUrl}`));
+      document.body.appendChild(script);
+    });
+  }
+
+  function registerPageInit(fn) {
+    if (typeof fn !== 'function') return;
+    if (!pageInits.includes(fn)) {
+      pageInits.push(fn);
+    }
+  }
+
+  function runPageInits() {
+    pageInits.forEach((fn) => {
+      try {
+        fn();
+      } catch (err) {
+        console.error('Page init failed:', err);
+      }
+    });
+  }
+
+  async function navigateToAppPage(rawUrl, options = {}) {
+    if (!requireAuthForShell()) return;
+    const targetUrl = new URL(rawUrl, window.location.href);
+    const sameRoute =
+      targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search;
+
+    if (sameRoute && !options.force) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (!canUsePjax()) {
+      window.location.assign(targetUrl.href);
+      return;
+    }
+
+    registerExistingScripts();
+    if (pjaxAbort) pjaxAbort.abort();
+    pjaxAbort = typeof AbortController === 'function' ? new AbortController() : null;
+
+    try {
+      const res = await fetch(targetUrl.href, {
+        credentials: 'same-origin',
+        signal: pjaxAbort ? pjaxAbort.signal : undefined,
+      });
+      if (!res.ok) {
+        window.location.assign(targetUrl.href);
+        return;
+      }
+
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const incomingMain = doc.querySelector('#app-shell .main-wrapper > main.page-content');
+      const currentMain = document.querySelector('#app-shell .main-wrapper > main.page-content');
+      if (!incomingMain || !currentMain) {
+        window.location.assign(targetUrl.href);
+        return;
+      }
+
+      const incomingScripts = Array.from(doc.querySelectorAll('script[src]'))
+        .map((s) => s.getAttribute('src'))
+        .filter(Boolean);
+
+      for (const src of incomingScripts) {
+        await loadScriptOnce(src);
+      }
+
+      document
+        .querySelectorAll('[data-pjax-modal], #daily-quick-modal, #edit-tx-modal, #repay-modal')
+        .forEach((el) => el.remove());
+
+      const importedMain = document.importNode(incomingMain, true);
+      currentMain.replaceWith(importedMain);
+
+      doc.querySelectorAll('body > .modal-backdrop').forEach((modalEl) => {
+        const importedModal = document.importNode(modalEl, true);
+        importedModal.setAttribute('data-pjax-modal', 'true');
+        document.body.appendChild(importedModal);
+      });
+
+      if (doc.title) {
+        document.title = doc.title;
+      }
+
+      if (options.push !== false) {
+        window.history.pushState({ pjax: true }, '', targetUrl.pathname + targetUrl.search + targetUrl.hash);
+      }
+
+      const targetPage = normalizePjaxPage(targetUrl.pathname);
+      if (global.WalletShell && typeof global.WalletShell.setActiveNav === 'function') {
+        global.WalletShell.setActiveNav(targetPage);
+      } else {
+        $('#app-sidebar .nav-link').each(function () {
+          $(this).toggleClass('is-active', $(this).attr('href') === targetPage);
+        });
+      }
+
+      window.scrollTo(0, 0);
+      refreshIcons();
+      updateSidebarBalance();
+      refreshNotificationUI();
+      runPageInits();
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      window.location.assign(targetUrl.href);
+    }
+  }
+
   let shellInitialized = false;
   let themeToggleBound = false;
 
@@ -1107,15 +1351,18 @@
     bootShell();
   }
 
+  registerPageInit(initSettingsPage);
+
   $(function () {
     bootShell();
     if (!requireAuthForShell()) return;
+    registerExistingScripts();
     bindThemeToggle();
     surfacePendingAlertToasts(global.WalletStorage.loadData());
     initLandingAuthLinks();
     initLandingFaq();
     initLoginPage();
-    initSettingsPage();
+    runPageInits();
   });
 
   global.WalletApp = {
@@ -1130,5 +1377,8 @@
     showConfirmModal,
     escapeHtml,
     exportTransactionsToCSV,
+    registerPageInit,
+    runPageInits,
+    navigateToAppPage,
   };
 })(window, jQuery);
