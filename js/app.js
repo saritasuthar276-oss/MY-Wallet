@@ -411,16 +411,6 @@
       $('#sidebar-backdrop').removeClass('is-open');
     });
 
-    $(document).on('click', '[data-theme-toggle]', function () {
-      const data = global.WalletStorage.loadData();
-      const next = data.user.theme === 'light' ? 'dark' : 'light';
-      data.user.theme = next;
-      global.WalletStorage.saveData(data);
-      applyTheme(next);
-      document.dispatchEvent(new CustomEvent('wallet:themeChanged', { detail: { theme: next } }));
-      showToast(`Switched to ${next} theme`, 'Display preference updated.', 'info');
-    });
-
     $('#notif-trigger').on('click', function (e) {
       e.stopPropagation();
       const $panel = $('#notif-panel');
@@ -1032,6 +1022,23 @@
   }
 
   let shellInitialized = false;
+  let themeToggleBound = false;
+
+  function bindThemeToggle() {
+    if (themeToggleBound) return;
+    themeToggleBound = true;
+    $(document).on('click', '[data-theme-toggle]', function () {
+      const data = global.WalletStorage.loadData();
+      const next = data.user.theme === 'light' ? 'dark' : 'light';
+      data.user.theme = next;
+      global.WalletStorage.saveData(data);
+      applyTheme(next);
+      document.dispatchEvent(new CustomEvent('wallet:themeChanged', { detail: { theme: next } }));
+      showToast(`Switched to ${next} theme`, 'Display preference updated.', 'info', {
+        skipLog: !document.getElementById('app-shell'),
+      });
+    });
+  }
 
   function bootShell() {
     if (shellInitialized) return;
@@ -1047,6 +1054,8 @@
 
   $(function () {
     bootShell();
+    bindThemeToggle();
+    applyTheme(global.WalletStorage.loadData().user.theme || 'dark');
     surfacePendingAlertToasts(global.WalletStorage.loadData());
     initLandingFaq();
     initLoginPage();

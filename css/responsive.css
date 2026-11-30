@@ -213,6 +213,15 @@
 
   .landing-header .page-actions {
     width: auto;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .landing-header .page-actions .icon-btn {
+    width: 38px;
+    height: 38px;
+    min-height: 38px;
+    flex: 0 0 auto;
   }
 
   .landing-header .page-actions .btn {
