@@ -35,7 +35,7 @@
 }
 
 [data-theme="light"] .topbar {
-  background: rgba(246, 245, 241, 0.9);
+  background: var(--bg-secondary);
 }
 
 [data-theme="light"] .landing-header {

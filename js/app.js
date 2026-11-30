@@ -39,19 +39,31 @@
 
   function getCurrentPageName() {
     const path = window.location.pathname.split('/').pop() || 'index.html';
-    return path === '' ? 'index.html' : path;
+    if (!path || path === '/') return 'index.html';
+    return path.includes('.') ? path : `${path}.html`;
   }
 
   function applyTheme(theme) {
     const active = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', active);
+    const iconName = active === 'dark' ? 'sun' : 'moon';
+    const label = active === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
     const themeBtns = document.querySelectorAll('[data-theme-toggle]');
+    let needsIcons = false;
     themeBtns.forEach((btn) => {
-      btn.setAttribute('aria-label', active === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-      const iconName = active === 'dark' ? 'sun' : 'moon';
-      btn.innerHTML = `<i data-lucide="${iconName}"></i>`;
+      btn.setAttribute('aria-label', label);
+      const currentIcon =
+        typeof btn.getAttribute === 'function' ? btn.getAttribute('data-theme-icon') : '';
+      const hasSvg = typeof btn.querySelector === 'function' && Boolean(btn.querySelector('svg'));
+      if (currentIcon !== iconName || !hasSvg) {
+        btn.setAttribute('data-theme-icon', iconName);
+        btn.innerHTML = `<i data-lucide="${iconName}"></i>`;
+        needsIcons = true;
+      }
     });
-    refreshIcons();
+    if (needsIcons) {
+      refreshIcons();
+    }
   }
 
   function refreshIcons() {
@@ -301,7 +313,7 @@
       <aside class="sidebar" id="app-sidebar" aria-label="Primary Navigation">
         <div class="sidebar-brand">
           <a href="dashboard.html" class="brand-lockup">
-            <span class="brand-mark"><img src="assets/images/brand-logo.png" alt="MY WALLET logo" /></span>
+            <span class="brand-mark"><img src="assets/images/brand-logo.png" alt="MY WALLET logo" width="38" height="38" decoding="sync" /></span>
             <span class="brand-wordmark">MY WALLET</span>
           </a>
           <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation menu">
@@ -322,6 +334,9 @@
     `;
 
     const notifHtml = renderNotificationListHtml(notifications);
+    const activeTheme = data.user.theme === 'light' ? 'light' : 'dark';
+    const themeIcon = activeTheme === 'dark' ? 'sun' : 'moon';
+    const themeLabel = activeTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
 
     const topbarHtml = `
       <header class="topbar">
@@ -336,8 +351,8 @@
         </div>
         <div class="topbar-right">
           <span class="topbar-date">${todayFormatted}</span>
-          <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme">
-            <i data-lucide="sun"></i>
+          <button type="button" class="icon-btn" data-theme-toggle data-theme-icon="${themeIcon}" aria-label="${themeLabel}">
+            <i data-lucide="${themeIcon}"></i>
           </button>
           <div class="dropdown-anchor">
             <button type="button" class="icon-btn notification-btn" id="notif-trigger" aria-label="View notifications" aria-expanded="false">
@@ -402,7 +417,6 @@
     }
 
     bindShellInteractions();
-    applyTheme(data.user.theme || 'dark');
     refreshIcons();
     $('[data-live-balance]')
       .data('countValue', summary.availableBalance)
@@ -1097,7 +1111,6 @@
     bootShell();
     if (!requireAuthForShell()) return;
     bindThemeToggle();
-    applyTheme(global.WalletStorage.loadData().user.theme || 'dark');
     surfacePendingAlertToasts(global.WalletStorage.loadData());
     initLandingAuthLinks();
     initLandingFaq();
